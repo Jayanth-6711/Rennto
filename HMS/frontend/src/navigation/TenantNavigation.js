@@ -10,7 +10,7 @@ import PaymentScreen from "../screens/tenant/PaymentScreen";
 // import TenantNavigationScreen from "../screens/tenant/TenantNotificationScreen";
 import TenantPaymentScreen from "../screens/tenant/TenantPaymentScreen";
 import ProfileScreen from "../screens/tenant/TenantProfileScreen";
-import BookingAlert from "../screens/tenant/BookingAlert";
+// import BookingAlert from "../screens/tenant/BookingAlert";
 // Context
 import { BookingContext } from "../context/BookingContext";
 import COLORS from "../theme/colors";
@@ -33,7 +33,7 @@ function PaymentWrapper() {
 export default function TenantNavigation() {
   return (
     <>
-      <BookingAlert />
+      {/* <BookingAlert /> */}
 
       <Tab.Navigator
         screenOptions={({ route }) => ({

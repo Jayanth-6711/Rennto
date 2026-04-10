@@ -546,7 +546,6 @@ export default function BuildingScreen({ route }) {
 
     setSelectedFloor(String(floorLabel || ""));
     setSelectedRoom(String(room || ""));
-    setModalVisible(true);
 
     const current = getCount(floorLabel, room);
     setBedNumber(Math.min(4, current + 1));
@@ -951,109 +950,32 @@ export default function BuildingScreen({ route }) {
       {/* <Text style={styles.welcome}>Hello, {ownerName}</Text> */}
 
       <View style={styles.statsContainer}>
-
-        {/* Occupied */}
         <TouchableOpacity
-          style={[
-            styles.statBox,
-            {
-              backgroundColor:
-                filterMode === "occupied" ? "#22C55E" : "#22C55E20",
-            },
-          ]}
-          onPress={() => setFilterMode("occupied")}
-        >
-          <Ionicons
-            name="bed"
-            size={26}
-            color={filterMode === "occupied" ? "#fff" : "#22C55E"}
-          />
-          <Text
-            style={[
-              styles.statNumber,
-              { color: filterMode === "occupied" ? "#fff" : "#22C55E" },
-            ]}
-          >
-            {occupiedRooms}
-          </Text>
-          <Text
-            style={[
-              styles.statLabel,
-              { color: filterMode === "occupied" ? "#fff" : "#22C55E" },
-            ]}
-          >
-            Occupied
-          </Text>
-        </TouchableOpacity>
-
-        {/* Empty */}
-        <TouchableOpacity
-          style={[
-            styles.statBox,
-            {
-              backgroundColor:
-                filterMode === "empty" ? "#EF4444" : "#EF444420",
-            },
-          ]}
-          onPress={() => setFilterMode("empty")}
-        >
-          <Ionicons
-            name="home-outline"
-            size={26}
-            color={filterMode === "empty" ? "#fff" : "#EF4444"}
-          />
-          <Text
-            style={[
-              styles.statNumber,
-              { color: filterMode === "empty" ? "#fff" : "#EF4444" },
-            ]}
-          >
-            {emptyRooms}
-          </Text>
-          <Text
-            style={[
-              styles.statLabel,
-              { color: filterMode === "empty" ? "#fff" : "#EF4444" },
-            ]}
-          >
-            Empty
-          </Text>
-        </TouchableOpacity>
-
-        {/* Total */}
-        <TouchableOpacity
-          style={[
-            styles.statBox,
-            {
-              backgroundColor:
-                filterMode === null ? "#7C3AED" : "#7C3AED20",
-            },
-          ]}
+          style={[styles.statBox, filterMode === null && { backgroundColor: "#E0E7FF", borderColor: COLORS.PRIMARY, borderWidth: 1 }]}
           onPress={() => setFilterMode(null)}
         >
-          <Ionicons
-            name="business-outline"
-            size={26}
-            color={filterMode === null ? "#fff" : "#7C3AED"}
-          />
-          <Text
-            style={[
-              styles.statNumber,
-              { color: filterMode === null ? "#fff" : "#7C3AED" },
-            ]}
-          >
-            {totalRooms}
-          </Text>
-          <Text
-            style={[
-              styles.statLabel,
-              { color: filterMode === null ? "#fff" : "#7C3AED" },
-            ]}
-          >
-            Total
-          </Text>
+          <Ionicons name="apps" size={22} color={COLORS.PRIMARY} />
+          <Text style={styles.statNumber}>{totalRooms}</Text>
+          <Text style={styles.statLabel}>Total</Text>
         </TouchableOpacity>
 
+        <TouchableOpacity
+          style={[styles.statBox, filterMode === "occupied" && { backgroundColor: "#DCFCE7", borderColor: COLORS.SUCCESS, borderWidth: 1 }]}
+          onPress={() => setFilterMode("occupied")}
+        >
+          <Ionicons name="people" size={22} color={COLORS.SUCCESS} />
+          <Text style={styles.statNumber}>{occupiedRooms}</Text>
+          <Text style={styles.statLabel}>Occupied</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.statBox, filterMode === "empty" && { backgroundColor: "#FEE2E2", borderColor: COLORS.ERROR, borderWidth: 1 }]}
+          onPress={() => setFilterMode("empty")}
+        >
+          <Ionicons name="bed" size={22} color={COLORS.ERROR} />
+          <Text style={styles.statNumber}>{emptyRooms}</Text>
+          <Text style={styles.statLabel}>Vacant</Text>
+        </TouchableOpacity>
       </View>
 
       <View style={styles.sectionHeader}>
@@ -1291,137 +1213,62 @@ export default function BuildingScreen({ route }) {
                       </TouchableOpacity>
                     ))}
                 </View>
-                {/* <View style={styles.roomGrid}>
-                  {(filterMode === "occupied"
-  ? item.rooms.filter((r) => isOccupied(item.floor, r.roomLabel))
-  : filterMode === "empty"
-    ? item.rooms.filter((r) => getCount(item.floor, r.roomLabel) < 4)
-    : item.rooms
-).map((room, i) => (
-  <TouchableOpacity
-    key={room.roomLabel}
-    style={[
-      styles.roomBox,
-      {
-        backgroundColor: getTileColor(item.floor, room.roomLabel),
-      },
-    ]}
-    onPress={() => openTenantModal(item.floor, room.roomLabel)}
-  >  */}
-                {/* {(filterMode === "occupied"
-                    ? item.rooms.filter((r) => isOccupied(item.floor, r))
-                    : filterMode === "empty"
-                      ? item.rooms.filter((r) => getCount(item.floor, r) < 4)
-                      : item.rooms
-                  ).map((room, i) => (
-                    <TouchableOpacity
-                      key={i}
-                      style={[
-                        styles.roomBox,
-                        {
-                          backgroundColor: getTileColor(item.floor, room),
-                        },
-                      ]}
-                      onPress={() => openTenantModal(item.floor, room)}
-                    > */}
-                {/* {(() => {
-                        const tileColor = getTileColor(item.floor, room);
-                        const tColor =
-                          tileColor === "#2ECC71" || tileColor === "#E74C3C"
-                            ? "#FFFFFF"
-                            : "#1F2937";
-                       return (
-  <>
-    <Text style={[styles.roomNumber, { color: tColor }]}>
-  {room.roomLabel}
-</Text>
-
-<Text style={[styles.roomText, { color: tColor }]}>
-  {getCount(item.floor, room.roomLabel)}/{room.beds} beds
-</Text>
-  </>
-);
-})()}
-
-<View style={styles.controlsRow}>
-  <TouchableOpacity
-    style={styles.controlBtn}
-    onPress={() => openTenantModal(item.floor, room.roomLabel)}
-  >
-    // <Text style={styles.controlText}>+</Text>
-  </TouchableOpacity>
-</View>
-                    </TouchableOpacity>
-                  ))}
-                </View> */}
               </ScrollView>
             </View>
           ))}
         </ScrollView>
       </View>
-      <Modal transparent visible={modalVisible} animationType="fade">
-        <View style={styles.modalOverlay}>
-          <KeyboardAvoidingView behavior="padding" style={{ width: "100%" }}>
+      <Modal transparent={false} visible={modalVisible} animationType="slide" presentationStyle="fullScreen">
+        <View style={[styles.modalOverlay, { backgroundColor: COLORS.WHITE }]}>
+          <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
             <View style={styles.modalCard}>
-              <ScrollView
-                style={styles.modalContentScroll}
-                contentContainerStyle={{ paddingBottom: 24 }}
-                nestedScrollEnabled
-                stickyHeaderIndices={[0]}
-                keyboardShouldPersistTaps="always"
-              >
-                <View
-                  style={[
-                    styles.modalHeaderRow,
-                    { backgroundColor: "#FFFFFF", position: "relative" },
-                  ]}
-                >
-                  <Text style={styles.modalTitle}>
-                    {stayType === "hostel" && `Room ${selectedRoom}`}
-                    {stayType === "apartment" && `Flat ${selectedRoom}`}
-                    {stayType === "commercial" && selectedRoom}
-                  </Text>
+                <View style={styles.modalHeaderBar}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.modalTitle, { fontSize: 22, color: COLORS.WHITE, fontWeight: "800" }]}>
+                      {selectedRoom ? (stayType === "hostel" ? `Room ${selectedRoom}` : stayType === "apartment" ? `Flat ${selectedRoom}` : `Section ${selectedRoom}`) : "Registration"}
+                    </Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
+                      <Ionicons name="layers-outline" size={14} color="rgba(255,255,255,0.8)" />
+                      <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: "600", marginLeft: 4 }}>
+                        {selectedFloor ? (String(selectedFloor).includes("Floor") ? selectedFloor : `Floor ${selectedFloor}`) : "No Floor"}
+                      </Text>
+                      {ownerEmail && (
+                        <>
+                          <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.4)", marginHorizontal: 8 }} />
+                          <Ionicons name="mail-outline" size={14} color="rgba(255,255,255,0.8)" />
+                          <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: "600", marginLeft: 4 }}>{ownerEmail}</Text>
+                        </>
+                      )}
+                    </View>
+                  </View>
                   <TouchableOpacity
-                    style={styles.modalCloseBtn}
+                    style={[styles.modalCloseBtn, { backgroundColor: "rgba(255,255,255,0.2)" }]}
                     onPress={() => setModalVisible(false)}
                   >
-                    <Text style={styles.modalClose}>×</Text>
+                    <Ionicons name="close" size={24} color={COLORS.WHITE} />
                   </TouchableOpacity>
                 </View>
-                <View style={styles.modalStatsRow}>
-                  <View style={styles.modalStatBlock}>
-                    <Text style={styles.modalStatLabel}>Occupancy</Text>
-                    <Text style={styles.modalStatValue}>
-                      {getCount(selectedFloor ?? "", selectedRoom ?? "") > 0
-                        ? "Occupied"
-                        : "Vacant"}
+
+              <ScrollView
+                style={styles.modalContentScroll}
+                contentContainerStyle={{ paddingBottom: 40 }}
+                nestedScrollEnabled
+                keyboardShouldPersistTaps="always"
+              >
+                <View style={[styles.modalStatsCards, { paddingHorizontal: 0, paddingTop: 8 }]}>
+                  <View style={[styles.statBadge, { backgroundColor: "#F3E8FF" }]}>
+                    <Text style={[styles.statBadgeLabel, { color: COLORS.PRIMARY }]}>Status</Text>
+                    <Text style={[styles.statBadgeValue, { color: COLORS.PRIMARY }]}>
+                      {getCount(selectedFloor ?? "", selectedRoom ?? "") > 0 ? "Occupied" : "Vacant"}
                     </Text>
                   </View>
-
-                  <View style={styles.modalStatBlock}>
-                    <Text style={styles.modalStatLabel}>Available</Text>
-
-                    {stayType === "apartment" ? (
-                      <Text style={[styles.modalStatValue, { color: "#0a7ea4" }]}>
-                        {
-                          dynamicFloors
-                            .find(f => f.floor === selectedFloor)
-                            ?.units.find(u => u.label === selectedRoom)?.type
-                        }
-                      </Text>
-                    ) : stayType === "commercial" ? (
-                      <Text style={[styles.modalStatValue, { color: "#0a7ea4" }]}>
-                        Section {selectedRoom}
-                      </Text>
-                    ) : (
-                      <Text style={[styles.modalStatValue, { color: "#2ECC71" }]}>
-                        {Math.max(
-                          0,
-                          getTotalBeds(selectedFloor ?? "", selectedRoom ?? "") -
-                          getCount(selectedFloor ?? "", selectedRoom ?? "")
-                        )} beds
-                      </Text>
-                    )}
+                  <View style={[styles.statBadge, { backgroundColor: "#DCFCE7" }]}>
+                    <Text style={[styles.statBadgeLabel, { color: COLORS.SUCCESS }]}>Available</Text>
+                    <Text style={[styles.statBadgeValue, { color: COLORS.SUCCESS }]}>
+                      {stayType === "hostel" ? 
+                        `${Math.max(0, getTotalBeds(selectedFloor ?? "", selectedRoom ?? "") - getCount(selectedFloor ?? "", selectedRoom ?? ""))} Beds` : 
+                        "1 Unit"}
+                    </Text>
                   </View>
                 </View>
                 <View style={styles.modalSectionHeader}>
@@ -1452,570 +1299,198 @@ export default function BuildingScreen({ route }) {
                   </View>
                 </View>
                 {tenantsExpanded && (
-                  <View style={styles.currentTenantsBox}>
-                    {(
-                      (stayType === "hostel"
-                        ? tenants
-                        : apartments)[`${selectedFloor}-${selectedRoom}`] ?? []
-                    ).map(
-                      (t, idx) => (
-                        <View key={idx} style={styles.tenantCard}>
-                          <View style={{ flex: 1 }}>
-                            {!(editAll || rowEditIndex === idx) ? (
+                  <>
+                    {((stayType === "hostel" ? tenants : apartments)[`${selectedFloor}-${selectedRoom}`] ?? []).map((t, idx) => (
+                    <View key={idx} style={styles.tenantCard}>
+                      <View style={{ flex: 1 }}>
+                        {!(editAll || rowEditIndex === idx) ? (
+                          <View>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
                               <Text style={styles.tenantName}>{t.name}</Text>
-                            ) : (
-                              <TextInput
-                                value={
-                                  editAll
-                                    ? (editValues[idx]?.name ?? t.name)
-                                    : (rowEditValues[idx]?.name ?? t.name)
-                                }
-                                onChangeText={(val) => {
-                                  const sanitized = val.replace(
-                                    /[^A-Za-z\s]/g,
-                                    "",
-                                  );
-                                  if (editAll) {
-                                    setEditValues((prev) => ({
-                                      ...prev,
-                                      [idx]: {
-                                        ...(prev[idx] || {}),
-                                        name: sanitized,
-                                      },
-                                    }));
-                                  } else {
-                                    setRowEditValues((prev) => ({
-                                      ...prev,
-                                      [idx]: {
-                                        ...(prev[idx] || {}),
-                                        name: sanitized,
-                                      },
-                                    }));
-                                  }
+                              <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "rgba(95, 37, 159, 0.05)", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+                                <Text style={{ fontSize: 11, fontWeight: "700", color: COLORS.PRIMARY }}>Bed {t.bed}</Text>
+                              </View>
+                            </View>
+                            
+                            <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", marginTop: 8, gap: 12 }}>
+                              <TouchableOpacity
+                                onPress={() => {
+                                  const tel = `tel:${t.phone}`;
+                                  Linking.openURL(tel).catch(() => { });
                                 }}
-                                placeholder="Name"
-                                style={[styles.input, { marginBottom: 6 }]}
-                                autoCapitalize="words"
-                                autoCorrect={false}
-                              />
-                            )}
-                            <View
-                              style={{
-                                flexDirection: "row",
-                                alignItems: "center",
-                              }}
-                            >
-                              {!(editAll || rowEditIndex === idx) ? (
-                                <>
-                                  <Text style={styles.tenantMeta}>
-                                    Bed {t.bed} ·{" "}
-                                  </Text>
-                                  <TouchableOpacity
-                                    onPress={() => {
-                                      const tel = `tel:${t.phone}`;
-                                      Linking.openURL(tel).catch(() => { });
-                                    }}
-                                    style={{
-                                      flexDirection: "row",
-                                      alignItems: "center",
-                                    }}
-                                  >
-                                    <Ionicons
-                                      name="call-outline"
-                                      size={14}
-                                      color="#2ECC71"
-                                    />
-                                    <Text
-                                      style={[
-                                        styles.tenantMeta,
-                                        { marginLeft: 4 },
-                                      ]}
-                                    >
-                                      {t.phone}
-                                    </Text>
-                                  </TouchableOpacity>
-                                  {!!t.rent && (
-                                    <>
-                                      <Text style={styles.tenantMeta}> · </Text>
-                                      <Text
-                                        style={[
-                                          styles.tenantMeta,
-                                          { color: "#0a7ea4" },
-                                        ]}
-                                      >
-                                        ₹
-                                      </Text>
-                                      <Text
-                                        style={[
-                                          styles.tenantMeta,
-                                          { marginLeft: 4 },
-                                        ]}
-                                      >
-                                        {t.rent}
-                                      </Text>
-                                    </>
-                                  )}
-                                </>
-                              ) : (
-                                <View style={{ flex: 1 }}>
-                                  <View
-                                    style={{
-                                      flexDirection: "row",
-                                      alignItems: "center",
-                                      gap: 8,
-                                    }}
-                                  >
-                                    <Text style={styles.tenantMeta}>Bed</Text>
-                                    {(() => {
-                                      const key = `${selectedFloor}-${selectedRoom}`;
-                                      const list = tenants[key] ?? [];
-                                      const chosen = editAll
-                                        ? new Set(
-                                          list
-                                            .map((p, i) =>
-                                              i === idx
-                                                ? null
-                                                : (editValues[i]?.bed ??
-                                                  p.bed),
-                                            )
-                                            .filter((x) => !!x),
-                                        )
-                                        : new Set(
-                                          list
-                                            .map((p, i) =>
-                                              i === idx ? null : p.bed,
-                                            )
-                                            .filter((x) => !!x),
-                                        );
-                                      return [1, 2, 3, 4].map((b) => {
-                                        const active = editAll
-                                          ? (editValues[idx]?.bed ?? t.bed) ===
-                                          b
-                                          : (rowEditValues[idx]?.bed ??
-                                            t.bed) === b;
-                                        const disabled = chosen.has(b);
-                                        return (
-                                          <TouchableOpacity
-                                            key={b}
-                                            style={[
-                                              styles.bedBtn,
-                                              active && styles.bedBtnActive,
-                                              disabled && styles.bedBtnOccupied,
-                                            ]}
-                                            onPress={() => {
-                                              if (editAll) {
-                                                setEditValues((prev) => ({
-                                                  ...prev,
-                                                  [idx]: {
-                                                    ...(prev[idx] || {}),
-                                                    bed: b,
-                                                  },
-                                                }));
-                                              } else {
-                                                setRowEditValues((prev) => ({
-                                                  ...prev,
-                                                  [idx]: {
-                                                    ...(prev[idx] || {}),
-                                                    bed: b,
-                                                  },
-                                                }));
-                                              }
-                                            }}
-                                            disabled={disabled}
-                                          >
-                                            <Text
-                                              style={[
-                                                styles.bedBtnText,
-                                                active &&
-                                                styles.bedBtnTextActive,
-                                                disabled &&
-                                                styles.bedBtnTextOccupied,
-                                              ]}
-                                            >
-                                              {disabled ? "✓" : b}
-                                            </Text>
-                                          </TouchableOpacity>
-                                        );
-                                      });
-                                    })()}
+                                style={{ flexDirection: "row", alignItems: "center" }}
+                              >
+                                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(39, 174, 96, 0.1)", alignItems: "center", justifyContent: "center", marginRight: 6 }}>
+                                  <Ionicons name="call" size={12} color={COLORS.SUCCESS} />
+                                </View>
+                                <Text style={[styles.tenantMeta, { color: COLORS.SUCCESS, fontWeight: "700" }]}>{t.phone}</Text>
+                              </TouchableOpacity>
+
+                              {!!t.rent && (
+                                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                  <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(95, 37, 159, 0.1)", alignItems: "center", justifyContent: "center", marginRight: 6 }}>
+                                    <Ionicons name="cash" size={12} color={COLORS.PRIMARY} />
                                   </View>
-                                  <View style={{ marginTop: 6 }}>
-                                    <TextInput
-                                      value={
-                                        editAll
-                                          ? (editValues[idx]?.phone ?? t.phone)
-                                          : (rowEditValues[idx]?.phone ??
-                                            t.phone)
-                                      }
-                                      onChangeText={(val) => {
-                                        const digits = val
-                                          .replace(/[^0-9]/g, "")
-                                          .slice(0, 11);
-                                        if (editAll) {
-                                          setEditValues((prev) => ({
-                                            ...prev,
-                                            [idx]: {
-                                              ...(prev[idx] || {}),
-                                              phone: digits,
-                                            },
-                                          }));
-                                        } else {
-                                          setRowEditValues((prev) => ({
-                                            ...prev,
-                                            [idx]: {
-                                              ...(prev[idx] || {}),
-                                              phone: digits,
-                                            },
-                                          }));
-                                        }
-                                      }}
-                                      placeholder="Phone"
-                                      style={[
-                                        styles.input,
-                                        { marginBottom: 6 },
-                                      ]}
-                                      keyboardType="phone-pad"
-                                      maxLength={11}
-                                      autoCorrect={false}
-                                    />
-                                    <TextInput
-                                      value={
-                                        editAll
-                                          ? (editValues[idx]?.email ??
-                                            t.email ??
-                                            "")
-                                          : (rowEditValues[idx]?.email ??
-                                            t.email ??
-                                            "")
-                                      }
-                                      onChangeText={(val) => {
-                                        const v = val.trim();
-                                        if (editAll) {
-                                          setEditValues((prev) => ({
-                                            ...prev,
-                                            [idx]: {
-                                              ...(prev[idx] || {}),
-                                              email: v,
-                                            },
-                                          }));
-                                        } else {
-                                          setRowEditValues((prev) => ({
-                                            ...prev,
-                                            [idx]: {
-                                              ...(prev[idx] || {}),
-                                              email: v,
-                                            },
-                                          }));
-                                        }
-                                      }}
-                                      placeholder="Email (optional)"
-                                      style={[
-                                        styles.input,
-                                        { marginBottom: 6 },
-                                      ]}
-                                      keyboardType="email-address"
-                                      autoCapitalize="none"
-                                      autoCorrect={false}
-                                    />
-                                    <TextInput
-                                      value={
-                                        editAll
-                                          ? (editValues[idx]?.rent ??
-                                            t.rent ??
-                                            "")
-                                          : (rowEditValues[idx]?.rent ??
-                                            t.rent ??
-                                            "")
-                                      }
-                                      onChangeText={(val) => {
-                                        const digits = val.replace(
-                                          /[^0-9]/g,
-                                          "",
-                                        );
-                                        if (editAll) {
-                                          setEditValues((prev) => ({
-                                            ...prev,
-                                            [idx]: {
-                                              ...(prev[idx] || {}),
-                                              rent: digits,
-                                            },
-                                          }));
-                                        } else {
-                                          setRowEditValues((prev) => ({
-                                            ...prev,
-                                            [idx]: {
-                                              ...(prev[idx] || {}),
-                                              rent: digits,
-                                            },
-                                          }));
-                                        }
-                                      }}
-                                      placeholder="Monthly Rent"
-                                      style={[styles.input]}
-                                      keyboardType="numeric"
-                                      autoCorrect={false}
-                                    />
-                                  </View>
+                                  <Text style={[styles.tenantMeta, { color: COLORS.PRIMARY, fontWeight: "700" }]}>₹{t.rent}</Text>
                                 </View>
                               )}
                             </View>
-                            {!(editAll || rowEditIndex === idx) &&
-                              (t.checkIn || t.checkOut) && (
-                                <View
-                                  style={{
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    flexWrap: "wrap",
-                                    marginTop: 2,
-                                  }}
-                                >
-                                  {!!t.checkIn && (
-                                    <View
-                                      style={{
-                                        flexDirection: "row",
-                                        alignItems: "center",
-                                      }}
-                                    >
-                                      <Ionicons
-                                        name="calendar-outline"
-                                        size={14}
-                                        color="#555"
-                                      />
-                                      <Text
-                                        style={[
-                                          styles.tenantMeta,
-                                          { marginLeft: 4 },
-                                        ]}
-                                      >
-                                        In {t.checkIn}
-                                      </Text>
-                                    </View>
-                                  )}
-                                  {!!t.checkOut && (
-                                    <View
-                                      style={{
-                                        flexDirection: "row",
-                                        alignItems: "center",
-                                        marginLeft: 8,
-                                      }}
-                                    >
-                                      <Ionicons
-                                        name="calendar-outline"
-                                        size={14}
-                                        color="#555"
-                                      />
-                                      <Text
-                                        style={[
-                                          styles.tenantMeta,
-                                          { marginLeft: 4 },
-                                        ]}
-                                      >
-                                        Out {t.checkOut}
-                                      </Text>
-                                    </View>
-                                  )}
-                                </View>
-                              )}
 
-                            {(editAll || rowEditIndex === idx) && (
-                              <View
-                                style={{
-                                  flexDirection: "row",
-                                  alignItems: "center",
-                                  gap: 8,
-                                  marginTop: 6,
-                                  flexWrap: "wrap",
-                                }}
-                              >
-                                <TextInput
-                                  value={
-                                    editAll
-                                      ? (editValues[idx]?.in ?? t.checkIn ?? "")
-                                      : (rowEditValues[idx]?.in ??
-                                        t.checkIn ??
-                                        "")
-                                  }
-                                  onChangeText={(val) => {
-                                    const sanitized = val.replace(
-                                      /[^A-Za-z0-9\s/.\-:]/g,
-                                      "",
-                                    );
-                                    if (editAll) {
-                                      setEditValues((prev) => ({
-                                        ...prev,
-                                        [idx]: {
-                                          ...(prev[idx] || {}),
-                                          in: sanitized,
-                                        },
-                                      }));
-                                    } else {
-                                      setRowEditValues((prev) => ({
-                                        ...prev,
-                                        [idx]: {
-                                          ...(prev[idx] || {}),
-                                          in: sanitized,
-                                        },
-                                      }));
-                                    }
-                                  }}
-                                  placeholder="Check-in (DD/MM/YY or DD-MM-YY)"
-                                  style={[
-                                    styles.input,
-                                    { flexBasis: "48%", flexGrow: 1 },
-                                  ]}
-                                  keyboardType="default"
-                                  autoCorrect={false}
-                                  autoComplete="off"
-                                  textContentType="none"
-                                  importantForAutofill="no"
-                                />
-                                <TextInput
-                                  value={
-                                    editAll
-                                      ? (editValues[idx]?.out ??
-                                        t.checkOut ??
-                                        "")
-                                      : (rowEditValues[idx]?.out ??
-                                        t.checkOut ??
-                                        "")
-                                  }
-                                  onChangeText={(val) => {
-                                    const sanitized = val.replace(
-                                      /[^A-Za-z0-9\s/.\-:]/g,
-                                      "",
-                                    );
-                                    if (editAll) {
-                                      setEditValues((prev) => ({
-                                        ...prev,
-                                        [idx]: {
-                                          ...(prev[idx] || {}),
-                                          out: sanitized,
-                                        },
-                                      }));
-                                    } else {
-                                      setRowEditValues((prev) => ({
-                                        ...prev,
-                                        [idx]: {
-                                          ...(prev[idx] || {}),
-                                          out: sanitized,
-                                        },
-                                      }));
-                                    }
-                                  }}
-                                  placeholder="Check-out (DD/MM/YY or DD-MM-YY)"
-                                  style={[
-                                    styles.input,
-                                    { flexBasis: "48%", flexGrow: 1 },
-                                  ]}
-                                  keyboardType="default"
-                                  autoCorrect={false}
-                                  autoComplete="off"
-                                  textContentType="none"
-                                  importantForAutofill="no"
-                                />
+                            {(t.checkIn || t.checkOut) && (
+                              <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8, gap: 12 }}>
+                                {!!t.checkIn && (
+                                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                    <Ionicons name="calendar-outline" size={12} color={COLORS.TEXT_LIGHT} />
+                                    <Text style={[styles.tenantMeta, { marginLeft: 4, fontSize: 11 }]}>In: {t.checkIn}</Text>
+                                  </View>
+                                )}
+                                {!!t.checkOut && (
+                                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                    <Ionicons name="calendar-outline" size={12} color={COLORS.TEXT_LIGHT} />
+                                    <Text style={[styles.tenantMeta, { marginLeft: 4, fontSize: 11 }]}>Out: {t.checkOut}</Text>
+                                  </View>
+                                )}
                               </View>
                             )}
-                            {rowEditIndex === idx && (
-                              <View style={{ width: "100%", marginTop: 8 }}>
-                                <View
-                                  style={{
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    marginBottom: 8,
+                          </View>
+                        ) : (
+                          <View style={{ marginTop: 4 }}>
+                            <View style={[styles.inputGroup, { marginBottom: 12 }]}>
+                              <Text style={[styles.inputLabel, { fontSize: 11 }]}>Full Name</Text>
+                              <View style={[styles.inputWrapper, { height: 44, borderRadius: 12, backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB" }]}>
+                                <Ionicons name="person-outline" size={18} color={COLORS.PRIMARY} style={styles.inputIcon} />
+                                <TextInput
+                                  value={editAll ? (editValues[idx]?.name ?? t.name) : (rowEditValues[idx]?.name ?? t.name)}
+                                  onChangeText={(val) => {
+                                    const sanitized = val.replace(/[^A-Za-z\s]/g, "");
+                                    if (editAll) {
+                                      setEditValues((prev) => ({ ...prev, [idx]: { ...(prev[idx] || {}), name: sanitized } }));
+                                    } else {
+                                      setRowEditValues((prev) => ({ ...prev, [idx]: { ...(prev[idx] || {}), name: sanitized } }));
+                                    }
                                   }}
-                                >
-                                  <TouchableOpacity
-                                    style={[
-                                      styles.viewBtn,
-                                      {
-                                        width: 60,
-                                        paddingVertical: 6,
-                                        paddingHorizontal: 8,
-                                      },
-                                    ]}
-                                    onPress={async () => {
-                                      const uri =
-                                        rowEditValues[idx]?.idUri ?? t.idUri;
-                                      if (uri) {
-                                        setIdPreviewVisible(true);
-                                        setPreviewUri(uri);
-                                        setShowBottomViewId(false);
-                                      }
+                                  placeholder="Name"
+                                  style={[styles.modernInput, { fontSize: 14 }]}
+                                  autoCapitalize="words"
+                                />
+                              </View>
+                            </View>
+
+                            <View style={[styles.inputGroup, { marginBottom: 12 }]}>
+                              <Text style={[styles.inputLabel, { fontSize: 11 }]}>Phone Number</Text>
+                              <View style={[styles.inputWrapper, { height: 44, borderRadius: 12, backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB" }]}>
+                                <Ionicons name="call-outline" size={18} color={COLORS.PRIMARY} style={styles.inputIcon} />
+                                <TextInput
+                                  value={editAll ? (editValues[idx]?.phone ?? t.phone) : (rowEditValues[idx]?.phone ?? t.phone)}
+                                  onChangeText={(val) => {
+                                    const digits = val.replace(/[^0-9]/g, "").slice(0, 11);
+                                    if (editAll) { setEditValues((prev) => ({ ...prev, [idx]: { ...(prev[idx] || {}), phone: digits } })); }
+                                    else { setRowEditValues((prev) => ({ ...prev, [idx]: { ...(prev[idx] || {}), phone: digits } })); }
+                                  }}
+                                  placeholder="Phone"
+                                  style={[styles.modernInput, { fontSize: 14 }]}
+                                  keyboardType="phone-pad"
+                                  maxLength={11}
+                                />
+                              </View>
+                            </View>
+
+                            <View style={{ flexDirection: "row", gap: 10, marginBottom: 12 }}>
+                              <View style={{ flex: 1 }}>
+                                <Text style={[styles.inputLabel, { fontSize: 11 }]}>Email</Text>
+                                <View style={[styles.inputWrapper, { height: 44, borderRadius: 12, backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB" }]}>
+                                  <TextInput
+                                    value={editAll ? (editValues[idx]?.email ?? t.email ?? "") : (rowEditValues[idx]?.email ?? t.email ?? "")}
+                                    onChangeText={(val) => {
+                                      const v = val.trim();
+                                      if (editAll) { setEditValues((prev) => ({ ...prev, [idx]: { ...(prev[idx] || {}), email: v } })); }
+                                      else { setRowEditValues((prev) => ({ ...prev, [idx]: { ...(prev[idx] || {}), email: v } })); }
                                     }}
-                                  >
-                                    <Text style={styles.viewBtnText}>ID</Text>
-                                  </TouchableOpacity>
-                                  <TouchableOpacity
-                                    style={[styles.smallBtn]}
-                                    onPress={async () => {
-                                      try {
-                                        const result =
-                                          await DocumentPicker.getDocumentAsync(
-                                            {
-                                              type: [
-                                                "image/*",
-                                                "application/pdf",
-                                              ],
-                                              multiple: false,
-                                              copyToCacheDirectory: true,
-                                            },
-                                          );
-                                        let uri = null;
-                                        if (
-                                          result?.assets &&
-                                          result.assets.length > 0
-                                        ) {
-                                          uri = result.assets[0].uri || null;
-                                        } else if (result?.uri) {
-                                          uri = result.uri;
-                                        }
-                                        if (uri) {
-                                          setRowEditValues((prev) => ({
-                                            ...prev,
-                                            [idx]: {
-                                              ...(prev[idx] || {}),
-                                              idUri: uri,
-                                            },
-                                          }));
-                                        }
-                                      } catch (_) { }
-                                    }}
-                                  >
-                                    <Text style={styles.smallBtnText}>
-                                      Change ID
-                                    </Text>
-                                  </TouchableOpacity>
+                                    placeholder="Optional"
+                                    style={[styles.modernInput, { fontSize: 13 }]}
+                                    keyboardType="email-address"
+                                    autoCapitalize="none"
+                                  />
                                 </View>
+                              </View>
+                              <View style={{ flex: 1 }}>
+                                <Text style={[styles.inputLabel, { fontSize: 11 }]}>Rent</Text>
+                                <View style={[styles.inputWrapper, { height: 44, borderRadius: 12, backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB" }]}>
+                                  <TextInput
+                                    value={editAll ? (editValues[idx]?.rent ?? t.rent ?? "") : (rowEditValues[idx]?.rent ?? t.rent ?? "")}
+                                    onChangeText={(val) => {
+                                      const digits = val.replace(/[^0-9]/g, "");
+                                      if (editAll) { setEditValues((prev) => ({ ...prev, [idx]: { ...(prev[idx] || {}), rent: digits } })); }
+                                      else { setRowEditValues((prev) => ({ ...prev, [idx]: { ...(prev[idx] || {}), rent: digits } })); }
+                                    }}
+                                    placeholder="₹ Rent"
+                                    style={[styles.modernInput, { fontSize: 13 }]}
+                                    keyboardType="numeric"
+                                  />
+                                </View>
+                              </View>
+                            </View>
+
+                            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 }}>
+                              <Text style={[styles.inputLabel, { fontSize: 11, marginBottom: 0 }]}>Assign Bed</Text>
+                              <View style={{ flexDirection: "row", gap: 6 }}>
                                 {(() => {
                                   const key = `${selectedFloor}-${selectedRoom}`;
-                                  const list = tenants[key] ?? [];
+                                  const list = (stayType === "hostel" ? tenants : apartments)[key] ?? [];
+                                  const chosen = editAll
+                                    ? new Set(list.map((p, i) => i === idx ? null : (editValues[i]?.bed ?? p.bed)).filter((x) => !!x))
+                                    : new Set(list.map((p, i) => i === idx ? null : p.bed).filter((x) => !!x));
+                                  return [1, 2, 3, 4].map((b) => {
+                                    const active = editAll ? (editValues[idx]?.bed ?? t.bed) === b : (rowEditValues[idx]?.bed ?? t.bed) === b;
+                                    const disabled = chosen.has(b);
+                                    return (
+                                      <TouchableOpacity
+                                        key={b}
+                                        style={[
+                                          styles.bedBtn,
+                                          { width: 34, height: 34, borderRadius: 10, marginHorizontal: 0 },
+                                          active && styles.bedBtnActive,
+                                          disabled && styles.bedBtnOccupied,
+                                        ]}
+                                        onPress={() => {
+                                          if (editAll) {
+                                            setEditValues((prev) => ({ ...prev, [idx]: { ...(prev[idx] || {}), bed: b } }));
+                                          } else {
+                                            setRowEditValues((prev) => ({ ...prev, [idx]: { ...(prev[idx] || {}), bed: b } }));
+                                          }
+                                        }}
+                                        disabled={disabled}
+                                      >
+                                        <Text style={[styles.bedBtnText, active && styles.bedBtnTextActive, disabled && styles.bedBtnTextOccupied, { fontSize: 12 }]}>
+                                          {disabled ? "✓" : b}
+                                        </Text>
+                                      </TouchableOpacity>
+                                    );
+                                  });
+                                })()}
+                              </View>
+                            </View>
+
+                            {rowEditIndex === idx && (
+                              <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
+                                {(() => {
+                                  const key = `${selectedFloor}-${selectedRoom}`;
+                                  const list = (stayType === "hostel" ? tenants : apartments)[key] ?? [];
                                   const v = rowEditValues[idx] || {};
                                   const nm = v.name ?? t.name;
                                   const ph = v.phone ?? t.phone;
                                   const em = v.email ?? t.email ?? "";
                                   const bd = v.bed ?? t.bed;
-                                  const used = new Set(
-                                    list
-                                      .map((p, i) => (i === idx ? null : p.bed))
-                                      .filter((x) => !!x),
-                                  );
-                                  const valid =
-                                    /^[A-Za-z\s]+$/.test((nm || "").trim()) &&
+                                  const used = new Set(list.map((p, i) => i === idx ? null : p.bed).filter((x) => !!x));
+                                  const valid = /^[A-Za-z\s]+$/.test((nm || "").trim()) &&
                                     /^\d{10,11}$/.test((ph || "").trim()) &&
-                                    ((em || "").trim().length === 0 ||
-                                      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-                                        (em || "").trim(),
-                                      )) &&
-                                    bd >= 1 &&
-                                    bd <= 4 &&
-                                    !used.has(bd);
+                                    ((em || "").trim().length === 0 || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((em || "").trim())) &&
+                                    bd >= 1 && bd <= 4 && !used.has(bd);
+                                  
                                   return (
-                                    <View
-                                      style={{ flexDirection: "row", gap: 8 }}
-                                    >
+                                    <>
                                       <TouchableOpacity
-                                        style={[styles.smallBtn, { flex: 1 }]}
+                                        style={[styles.submitBtn, { flex: 1.5, marginHorizontal: 0, marginBottom: 0, height: 44, borderRadius: 12 }]}
                                         disabled={!valid}
                                         onPress={() => {
                                           const updated = list.map((p, i) => {
@@ -2033,678 +1508,366 @@ export default function BuildingScreen({ route }) {
                                               idUri: vv.idUri ?? p.idUri,
                                             };
                                           });
-
-                                          setTenants((prev) => ({
-                                            ...prev,
-                                            [key]: updated,
-                                          }));
-
-                                          // 🔥 CALL API HERE
-                                          handleSave(list[idx], idx);
-
+                                          setTenants((prev) => ({ ...prev, [key]: updated }));
                                           setRowEditIndex(null);
                                           setRowEditValues({});
                                         }}
                                       >
-                                        <Text style={styles.smallBtnText}>Save</Text>
+                                        <Text style={[styles.submitBtnText, { fontSize: 13 }]}>Save</Text>
                                       </TouchableOpacity>
                                       <TouchableOpacity
-                                        style={[
-                                          styles.smallBtn,
-                                          {
-                                            backgroundColor: "#E5E7EB",
-                                            borderColor: "#E5E7EB",
-                                            flex: 1,
-                                          },
-                                        ]}
-                                        onPress={() => {
-                                          setRowEditIndex(null);
-                                          setRowEditValues({});
-                                        }}
+                                        style={{ flex: 1, backgroundColor: "#F3F4F6", borderRadius: 12, justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "#E5E7EB" }}
+                                        onPress={() => { setRowEditIndex(null); setRowEditValues({}); }}
                                       >
-                                        <Text
-                                          style={[
-                                            styles.smallBtnText,
-                                            { color: "#374151" },
-                                          ]}
-                                        >
-                                          Cancel
-                                        </Text>
+                                        <Text style={{ color: COLORS.TEXT_SECONDARY, fontWeight: "700", fontSize: 13 }}>Cancel</Text>
                                       </TouchableOpacity>
                                       <TouchableOpacity
-                                        onPress={() =>
-                                          removeTenant(
-                                            selectedFloor,
-                                            selectedRoom,
-                                            idx,
-                                          )
-                                        }
-                                        style={{
-                                          marginLeft: 8,
-                                          alignItems: "center",
-                                          justifyContent: "center",
-                                        }}
+                                        onPress={() => removeTenant(selectedFloor, selectedRoom, idx)}
+                                        style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: "#FEF2F2", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#FEE2E2" }}
                                       >
-                                        <Ionicons
-                                          name="trash-outline"
-                                          size={20}
-                                          color="#E74C3C"
-                                        />
+                                        <Ionicons name="trash-outline" size={20} color={COLORS.ERROR} />
                                       </TouchableOpacity>
-                                    </View>
+                                    </>
                                   );
                                 })()}
                               </View>
                             )}
                           </View>
-                          <View style={styles.actionCol}>
-                            {rowEditIndex !== idx ? (
-                              <>
-                                <TouchableOpacity
-                                  style={[
-                                    styles.smallBtn,
-                                    { height: 28, alignSelf: "stretch" },
-                                  ]}
-                                  onPress={() => {
-                                    setRowEditIndex(idx);
-                                    setRowEditValues((prev) => ({
-                                      ...prev,
-                                      [idx]: {
-                                        name: t.name || "",
-                                        phone: t.phone || "",
-                                        email: t.email || "",
-                                        bed: t.bed,
-                                        rent: t.rent || "",
-                                        in: t.checkIn || "",
-                                        out: t.checkOut || "",
-                                        idUri: t.idUri || "",
-                                      },
-                                    }));
-                                  }}
-                                >
-
-
-
-
-                                  <Text style={styles.smallBtnText}>Edit</Text>
-                                </TouchableOpacity>
-                                <View style={{ flex: 1 }} />
-                                {/* <TouchableOpacity
-                                  onPress={() =>
-                                    removeTenant(
-                                      selectedFloor,
-                                      selectedRoom,
-                                      idx,
-                                    )
-                                  }
-                                  style={{
-                                    alignSelf: "center",
-                                    marginTop: 8,
-                                    marginBottom: 10,
-                                  }}
-                                >
-                                  <Ionicons
-                                    name="trash-outline"
-                                    size={22}
-                                    color="#E74C3C"
-                                  />
-                                </TouchableOpacity> */}
-
-                                <TouchableOpacity
-                                  onPress={async () => {
-                                    try {
-                                      // Use the correct state based on property type
-                                      const tenant =
-                                        stayType === "apartment" || stayType === "commercial"
-                                          ? apartments[`${selectedFloor}-${selectedRoom}`]?.[idx]
-                                          : tenants[`${selectedFloor}-${selectedRoom}`]?.[idx];
-
-                                      if (!tenant?.phone) {
-                                        console.log("Tenant phone missing!");
-                                        return;
-                                      }
-
-                                      let url = "";
-                                      if (stayType === "hostel") {
-                                        url = `${BASE_URL}/api/deletehostel/${tenant.phone}/`;
-                                      } else if (stayType === "apartment") {
-                                        url = `${BASE_URL}/api/deleteapartment/${tenant.phone}/`;
-                                      } else if (stayType === "commercial") {
-                                        url = `${BASE_URL}/api/deletecommercial/${tenant.phone}/`;
-                                      }
-
-                                      const response = await fetch(url, { method: "DELETE" });
-                                      const data = await response.json();
-
-                                      if (response.ok) {
-                                        console.log("Deleted:", data);
-
-                                        // Update UI in the correct state
-                                        if (stayType === "apartment" || stayType === "commercial") {
-                                          const updated = { ...apartments };
-                                          updated[`${selectedFloor}-${selectedRoom}`].splice(idx, 1);
-                                          setApartments(updated);
-
-                                          const updatedCounts = { ...apartmentCounts };
-                                          updatedCounts[`${selectedFloor}-${selectedRoom}`] =
-                                            updated[`${selectedFloor}-${selectedRoom}`].length;
-                                          setApartmentCounts(updatedCounts);
-                                        } else {
-                                          const updated = { ...tenants };
-                                          updated[`${selectedFloor}-${selectedRoom}`].splice(idx, 1);
-                                          setTenants(updated);
-
-                                          const updatedCounts = { ...bedCounts };
-                                          updatedCounts[`${selectedFloor}-${selectedRoom}`] =
-                                            updated[`${selectedFloor}-${selectedRoom}`].length;
-                                          setBedCounts(updatedCounts);
-                                        }
-                                      } else {
-                                        console.log("Error:", data);
-                                      }
-                                    } catch (error) {
-                                      console.log("Delete error:", error);
-                                    }
-                                  }}
-                                  style={{ alignSelf: "center", marginTop: 8, marginBottom: 10 }}
-                                >
-                                  <Ionicons name="trash-outline" size={22} color="#E74C3C" />
-                                </TouchableOpacity>
-                              </>
-                            ) : (
-                              <></>
-                            )}
-                          </View>
+                        )}
                         </View>
-                      ),
+                      </View>
+                    ))}
+                    {(tenants[`${selectedFloor}-${selectedRoom}`] ?? []).length === 0 && (
+                      <Text style={styles.emptyTenants}>No tenants</Text>
                     )}
-                    {(tenants[`${selectedFloor}-${selectedRoom}`] ?? [])
-                      .length === 0 && (
-                        <Text style={styles.emptyTenants}>No tenants</Text>
-                      )}
-                  </View>
+                  </>
                 )}
-                <View style={styles.modalSectionHeader}>
-                  <Text style={styles.modalSectionTitle}>Add New Tenant</Text>
-                </View>
-                <View style={styles.modalRow}>
-                  <View style={styles.modalRow}>
-                    <Text style={styles.modalLabel}>Owner Email</Text>
-                    <TextInput
-                      value={ownerEmail || ""}
-                      editable={false}   // 🔒 read-only
-                      style={[styles.input, styles.disabledInput]}
-                      placeholder="Owner Email"
-                    />
+                {/* Personal Information Card */}
+                <View style={[styles.formSection, styles.cardPersonal]}>
+                  <View style={styles.formSectionTitle}>
+                    <Ionicons name="person-circle" size={24} color={COLORS.PRIMARY} style={{ marginRight: 10 }} />
+                    <Text style={[styles.formSectionTitle, { marginBottom: 0 }]}>Personal Information</Text>
                   </View>
-                  <Text style={styles.modalLabel}>Tenant Name</Text>
-                  <TextInput
-                    value={tenantName}
-                    onChangeText={(t) => {
-                      if (/^[A-Za-z\s]*$/.test(t)) {
-                        setTenantName(t);
-                      }
-                    }}
-                    onBlur={() => setTouchedName(!isValidName(tenantName))}
-                    style={[
-                      styles.input,
-                      touchedName &&
-                      (tenantName.trim().length === 0 ||
-                        !/^[A-Za-z\s]+$/.test(tenantName.trim())) &&
-                      styles.inputError,
-                    ]}
-                    placeholder="Tenant Name"
-                    autoCapitalize="words"
-                    autoCorrect={false}
-                  />
-                </View>
 
-                <View style={styles.modalRow}>
-                  <Text style={styles.modalLabel}>Contact Number</Text>
-                  <TextInput
-                    value={contactNumber}
-                    onChangeText={(t) =>
-                      setContactNumber(t.replace(/[^0-9]/g, "").slice(0, 11))
-                    }
-                    onBlur={() => setTouchedPhone(!isValidPhone(contactNumber))}
-                    style={[
-                      styles.input,
-                      touchedPhone &&
-                      !/^\d{10,11}$/.test(contactNumber.trim()) &&
-                      styles.inputError,
-                    ]}
-                    placeholder="Contact Number"
-                    keyboardType="phone-pad"
-                    maxLength={11}
-                    textContentType="telephoneNumber"
-                    autoComplete="tel"
-                    autoCorrect={false}
-                  />
-                </View>
-                <View style={styles.modalRow}>
-                  <Text style={styles.modalLabel}>Email</Text>
-                  <TextInput
-                    value={tenantEmail}
-                    onChangeText={(t) => setTenantEmail(t.trim())}
-                    onBlur={() => setTouchedEmail(!isValidEmail(tenantEmail))}
-                    style={[
-                      styles.input,
-                      touchedEmail &&
-                      tenantEmail.trim().length > 0 &&
-                      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tenantEmail.trim()) &&
-                      styles.inputError,
-                    ]}
-                    placeholder="Email (optional)"
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoComplete="email"
-                    textContentType="emailAddress"
-                    autoCorrect={false}
-                  />
-                </View>
-                <View style={styles.modalRow}>
-                  <Text style={styles.modalLabel}>
-                    Upload ID (Aadhaar / PAN)
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.uploadBtn}
-                    onPress={async () => {
-                      const result = await DocumentPicker.getDocumentAsync({
-                        type: ["image/*", "application/pdf"],
-                        multiple: false,
-                        copyToCacheDirectory: true,
-                      });
-                      if (result?.assets && result.assets.length > 0) {
-                        const file = result.assets[0];
-                        setIdProofFile(file.name || "selected-file");
-                        setIdProofUri(file.uri || "");
-                        setShowBottomViewId(true);
-                        if (
-                          (file.mimeType || file.name || "")
-                            .toLowerCase()
-                            .includes("pdf")
-                        ) {
-                          try {
-                            const contentUri =
-                              await FileSystem.getContentUriAsync(file.uri);
-                            setIdOpenUri(contentUri);
-                          } catch {
-                            setIdOpenUri(file.uri || "");
-                          }
-                        } else {
-                          setIdOpenUri(file.uri || "");
-                        }
-                        const lower = (
-                          file.mimeType ||
-                          file.name ||
-                          ""
-                        ).toLowerCase();
-                        if (
-                          lower.includes("pdf") ||
-                          (file.uri || "").toLowerCase().endsWith(".pdf")
-                        ) {
-                          try {
-                            const base64 = await FileSystem.readAsStringAsync(
-                              file.uri,
-                              { encoding: "base64" },
-                            );
-                            const html = `
-                          <!DOCTYPE html>
-                          <html><head><meta name="viewport" content="width=device-width, initial-scale=1"/></head>
-                          <body style="margin:0;padding:0;background:#F9FAFB;">
-                            <embed src="data:application/pdf;base64,${base64}" type="application/pdf" style="width:100%;height:100vh;" />
-                          </body></html>`;
-                            setIdPreviewHtml(html);
-                          } catch (_) {
-                            setIdPreviewHtml("");
-                          }
-                        } else {
-                          setIdPreviewHtml("");
-                        }
-                      } else if (result?.name) {
-                        setIdProofFile(result.name);
-                        if (result?.uri) setIdProofUri(result.uri);
-                        setShowBottomViewId(true);
-                        if (
-                          (result.name || "").toLowerCase().endsWith(".pdf") &&
-                          result.uri
-                        ) {
-                          try {
-                            const contentUri =
-                              await FileSystem.getContentUriAsync(result.uri);
-                            setIdOpenUri(contentUri);
-                          } catch {
-                            setIdOpenUri(result.uri);
-                          }
-                        } else {
-                          setIdOpenUri(result.uri || "");
-                        }
-                        const lower = (result.name || "").toLowerCase();
-                        if (lower.endsWith(".pdf") && result.uri) {
-                          try {
-                            const base64 = await FileSystem.readAsStringAsync(
-                              result.uri,
-                              { encoding: "base64" },
-                            );
-                            const html = `
-                          <!DOCTYPE html>
-                          <html><head><meta name="viewport" content="width=device-width, initial-scale=1"/></head>
-                          <body style="margin:0;padding:0;background:#F9FAFB;">
-                            <embed src="data:application/pdf;base64,${base64}" type="application/pdf" style="width:100%;height:100vh;" />
-                          </body></html>`;
-                            setIdPreviewHtml(html);
-                          } catch (_) {
-                            setIdPreviewHtml("");
-                          }
-                        } else {
-                          setIdPreviewHtml("");
-                        }
-                      }
-                    }}
-                  >
-                    <Text style={styles.uploadBtnText}>
-                      {idProofFile ? idProofFile : "Choose file"}
-                    </Text>
-                  </TouchableOpacity>
-                  {!!idProofUri && showBottomViewId && (
-                    <TouchableOpacity
-                      style={styles.viewBtn}
-                      onPress={async () => {
-                        const targetUri = idOpenUri || idProofUri;
-                        const lower = (targetUri || "").toLowerCase();
-                        if (
-                          lower.endsWith(".pdf") ||
-                          targetUri.startsWith("content://")
-                        ) {
-                          try {
-                            await Linking.openURL(targetUri);
-                          } catch (_) {
-                            setIdPreviewVisible(true);
-                            setPreviewUri(targetUri);
-                          }
-                        } else {
-                          setIdPreviewVisible(true);
-                          setPreviewUri(targetUri);
-                        }
-                      }}
-                    >
-                      <Text style={styles.viewBtnText}>View ID</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-                <View style={styles.modalRow}>
-                  <Text style={styles.modalLabel}>Floor Number</Text>
-                  <TextInput
-                    value={selectedFloor ? String(selectedFloor) : ""}
-                    editable={false}
-                    style={[styles.input, styles.disabledInput]}
-                    placeholder="Floor"
-                  />
-                </View>
-
-                <View style={styles.modalRow}>
-                  <Text style={styles.modalLabel}>
-                    {stayType === "hostel"
-                      ? "Room Number"
-                      : stayType === "apartment"
-                        ? "Flat Number"
-                        : "Section Number"}
-                  </Text>
-
-                  <TextInput
-                    value={selectedRoom ? String(selectedRoom).replace("Section ", "") : ""}
-                    editable={false}
-                    style={[styles.input, styles.disabledInput]}
-                  />
-                </View>
-                {stayType === "hostel" && (
-                  <View style={styles.modalRow}>
-                    <Text style={styles.modalLabel}>Select Bed</Text>
-                    <View style={styles.bedPickerRow}>
-                      {(() => {
-                        const occ = (
-                          tenants[`${selectedFloor}-${selectedRoom}`] ?? []
-                        ).map((x) => x.bed);
-
-                        const totalBeds = getTotalBeds(selectedFloor, selectedRoom);
-
-                        return Array.from({ length: totalBeds }, (_, i) => i + 1).map((b) => {
-                          const isOcc = occ.includes(b);
-
-                          return (
-                            <TouchableOpacity
-                              key={b}
-                              style={[
-                                styles.bedBtn,
-                                bedNumber === b && styles.bedBtnActive,
-                                isOcc && styles.bedBtnOccupied,
-                              ]}
-                              onPress={() => setBedNumber(b)}
-                              disabled={isOcc}
-                            >
-                              <Text
-                                style={[
-                                  styles.bedBtnText,
-                                  bedNumber === b && styles.bedBtnTextActive,
-                                  isOcc && styles.bedBtnTextOccupied,
-                                ]}
-                              >
-                                {isOcc ? "✓" : b}
-                              </Text>
-                            </TouchableOpacity>
-                          );
-                        });
-                      })()}
+                  <View style={styles.inputGroup}>
+                    <Text style={styles.inputLabel}>Full Name</Text>
+                    <View style={[styles.inputWrapper, touchedName && !isValidName(tenantName) && styles.inputErrorBorder]}>
+                      <Ionicons name="person-outline" size={20} color={COLORS.PRIMARY} style={styles.inputIcon} />
+                      <TextInput
+                        value={tenantName}
+                        onChangeText={(t) => { if (/^[A-Za-z\s]*$/.test(t)) setTenantName(t); }}
+                        onBlur={() => setTouchedName(true)}
+                        style={styles.modernInput}
+                        placeholder="e.g. John Doe"
+                        placeholderTextColor={COLORS.TEXT_LIGHT}
+                      />
                     </View>
                   </View>
-                )}
-                <View style={styles.modalRow}>
-                  <Text style={styles.modalLabel}>Monthly Rent</Text>
-                  <TextInput
-                    value={monthlyRent}
-                    onChangeText={(t) =>
-                      setMonthlyRent(t.replace(/[^0-9]/g, ""))
-                    }
-                    onBlur={() =>
-                      setTouchedRent(monthlyRent.trim().length === 0)
-                    }
-                    style={[
-                      styles.input,
-                      touchedRent &&
-                      monthlyRent.trim().length === 0 &&
-                      styles.inputError,
-                    ]}
-                    placeholder="Monthly Rent"
-                    keyboardType="numeric"
-                    autoCorrect={false}
-                    autoComplete="off"
-                    textContentType="none"
-                    importantForAutofill="no"
-                  />
+
+                  <View style={styles.rowContainer}>
+                    <View style={[styles.inputGroup, styles.flex1]}>
+                      <Text style={styles.inputLabel}>Contact Number</Text>
+                      <View style={[styles.inputWrapper, touchedPhone && !isValidPhone(contactNumber) && styles.inputErrorBorder]}>
+                        <Ionicons name="call-outline" size={20} color={COLORS.PRIMARY} style={styles.inputIcon} />
+                        <TextInput
+                          value={contactNumber}
+                          onChangeText={(t) => setContactNumber(t.replace(/[^0-9]/g, "").slice(0, 11))}
+                          onBlur={() => setTouchedPhone(true)}
+                          style={styles.modernInput}
+                          placeholder="Phone No"
+                          keyboardType="numeric"
+                          maxLength={11}
+                        />
+                      </View>
+                    </View>
+                  </View>
+
+                  <View style={styles.inputGroup}>
+                    <Text style={styles.inputLabel}>Email Address</Text>
+                    <View style={[styles.inputWrapper, touchedEmail && !isValidEmail(tenantEmail) && styles.inputErrorBorder]}>
+                      <Ionicons name="mail-outline" size={20} color={COLORS.PRIMARY} style={styles.inputIcon} />
+                      <TextInput
+                        value={tenantEmail}
+                        onChangeText={setTenantEmail}
+                        onBlur={() => setTouchedEmail(true)}
+                        style={styles.modernInput}
+                        placeholder="Optional"
+                        autoCapitalize="none"
+                        keyboardType="email-address"
+                      />
+                    </View>
+                  </View>
                 </View>
-                <View style={styles.modalRow}>
-                  <Text style={styles.modalLabel}>Check-in Date</Text>
-                  <TextInput
-                    value={checkIn}
-                    onChangeText={(t) => setCheckIn(t.replace(/[^\d/-]/g, ""))}
-                    style={styles.input}
-                    placeholder="yyyy-mm-dd "
-                    keyboardType="default"
-                    autoCorrect={false}
-                    autoComplete="off"
-                    textContentType="none"
-                    importantForAutofill="no"
-                  />
+
+                {/* Room & Bed Assignment Card */}
+                <View style={[styles.formSection, styles.cardRoom]}>
+                  <View style={styles.formSectionTitle}>
+                    <Ionicons name="business-outline" size={24} color={COLORS.PRIMARY} style={{ marginRight: 10 }} />
+                    <Text style={[styles.formSectionTitle, { marginBottom: 0 }]}>Room Assignment</Text>
+                  </View>
+
+                  <View style={[styles.rowContainer, { marginTop: 10 }]}>
+                    <View style={[styles.inputGroup, styles.flex1]}>
+                      <Text style={styles.inputLabel}>Floor</Text>
+                      <View style={[styles.inputWrapper, { backgroundColor: "#F9FAFB" }]}>
+                        <Ionicons name="layers-outline" size={20} color={COLORS.PRIMARY} style={styles.inputIcon} />
+                        <Text style={[styles.modernInput, { color: COLORS.TEXT_PRIMARY, textAlignVertical: "center" }]}>
+                          {selectedFloor ? String(selectedFloor).replace("Floor ", "") : "--"}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={[styles.inputGroup, styles.flex1]}>
+                      <Text style={styles.inputLabel}>
+                        {stayType === "hostel" ? "Room" : stayType === "apartment" ? "Flat" : "Section"}
+                      </Text>
+                      <View style={[styles.inputWrapper, { backgroundColor: "#F9FAFB" }]}>
+                        <Ionicons name="home-outline" size={20} color={COLORS.PRIMARY} style={styles.inputIcon} />
+                        <Text style={[styles.modernInput, { color: COLORS.TEXT_PRIMARY, textAlignVertical: "center" }]}>
+                          {selectedRoom ? String(selectedRoom).replace("Section ", "").replace("Room ", "").replace("Flat ", "") : "--"}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  {stayType === "hostel" && (
+                    <View style={{ marginTop: 10 }}>
+                      <Text style={styles.inputLabel}>Select Available Bed</Text>
+                      <View style={styles.bedSelectionGrid}>
+                        {(() => {
+                          const occupied = (tenants[`${selectedFloor}-${selectedRoom}`] ?? []).map((x) => x.bed);
+                          const totalBeds = getTotalBeds(selectedFloor, selectedRoom);
+                          return Array.from({ length: totalBeds }, (_, i) => i + 1).map((b) => {
+                            const isOcc = occupied.includes(b);
+                            const isSelected = bedNumber === b;
+                            return (
+                              <TouchableOpacity
+                                key={b}
+                                style={[
+                                  styles.bedCard,
+                                  isSelected && styles.bedCardSelected,
+                                  isOcc && styles.bedCardOccupied,
+                                ]}
+                                onPress={() => !isOcc && setBedNumber(b)}
+                                disabled={isOcc}
+                              >
+                                {isOcc && (
+                                  <Ionicons 
+                                    name="checkmark-circle" 
+                                    size={24} 
+                                    color={isSelected ? COLORS.WHITE : COLORS.TEXT_LIGHT} 
+                                    style={{ marginBottom: 4 }}
+                                  />
+                                )}
+                                <Text style={[styles.bedCardText, isSelected && styles.bedCardTextSelected, isOcc && { color: COLORS.TEXT_LIGHT, fontSize: 10 }]}>
+                                  {isOcc ? "Occupied" : `Bed ${b}`}
+                                </Text>
+                              </TouchableOpacity>
+                            );
+                          });
+                        })()}
+                      </View>
+                    </View>
+                  )}
                 </View>
-                <View style={styles.modalRow}>
-                  <Text style={styles.modalLabel}>Check-out Date</Text>
-                  <TextInput
-                    value={checkOut}
-                    onChangeText={(t) => setCheckOut(t.replace(/[^\d/-]/g, ""))}
-                    style={styles.input}
-                    placeholder="DD/MM/YY "
-                    keyboardType="default"
-                    autoCorrect={false}
-                    autoComplete="off"
-                    textContentType="none"
-                    importantForAutofill="no"
-                  />
+
+                {/* Lease & Terms Card */}
+                <View style={[styles.formSection, styles.cardLease]}>
+                  <View style={styles.formSectionTitle}>
+                    <Ionicons name="document-lock-outline" size={24} color={COLORS.PRIMARY} style={{ marginRight: 10 }} />
+                    <Text style={[styles.formSectionTitle, { marginBottom: 0 }]}>Lease & Identity</Text>
+                  </View>
+
+                  <View style={styles.inputGroup}>
+                    <Text style={styles.inputLabel}>Monthly Rent (₹)</Text>
+                    <View style={[styles.inputWrapper, touchedRent && monthlyRent.trim().length === 0 && styles.inputErrorBorder]}>
+                      <Ionicons name="cash-outline" size={20} color={COLORS.PRIMARY} style={styles.inputIcon} />
+                      <TextInput
+                        value={monthlyRent}
+                        onChangeText={(t) => setMonthlyRent(t.replace(/[^0-9]/g, ""))}
+                        onBlur={() => setTouchedRent(true)}
+                        style={styles.modernInput}
+                        placeholder="Expected Rent Amount"
+                        keyboardType="numeric"
+                      />
+                    </View>
+                  </View>
+
+                  <View style={styles.rowContainer}>
+                    <View style={[styles.inputGroup, styles.flex1]}>
+                      <Text style={styles.inputLabel}>Check-in Date</Text>
+                      <View style={styles.inputWrapper}>
+                        <Ionicons name="calendar-outline" size={20} color={COLORS.PRIMARY} style={styles.inputIcon} />
+                        <TextInput
+                          value={checkIn}
+                          onChangeText={(t) => setCheckIn(t.replace(/[^\d/-]/g, ""))}
+                          style={styles.modernInput}
+                          placeholder="YYYY-MM-DD"
+                        />
+                      </View>
+                    </View>
+                    <View style={[styles.inputGroup, styles.flex1]}>
+                      <Text style={styles.inputLabel}>Check-out Date</Text>
+                      <View style={styles.inputWrapper}>
+                        <Ionicons name="calendar-outline" size={20} color={COLORS.PRIMARY} style={styles.inputIcon} />
+                        <TextInput
+                          value={checkOut}
+                          onChangeText={(t) => setCheckOut(t.replace(/[^\d/-]/g, ""))}
+                          style={styles.modernInput}
+                          placeholder="Optional"
+                        />
+                      </View>
+                    </View>
+                  </View>
+
+                  <View style={styles.inputGroup}>
+                    <Text style={styles.inputLabel}>Identity Verification</Text>
+                    {(idProofUri || idOpenUri) ? (
+                      <View style={[styles.idMiniPreview, { padding: 8, borderRadius: 12 }]}>
+                        <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(39, 174, 96, 0.1)", alignItems: "center", justifyContent: "center" }}>
+                          <Ionicons name="shield-checkmark" size={18} color={COLORS.SUCCESS} />
+                        </View>
+                        <View style={{ flex: 1, marginLeft: 10 }}>
+                          <Text style={[styles.idMiniPreviewText, { fontSize: 12, marginLeft: 0 }]} numberOfLines={1}>
+                            ID Verified & Secure
+                          </Text>
+                          <Text style={{ fontSize: 10, color: COLORS.TEXT_LIGHT }}>Document attached</Text>
+                        </View>
+                        <TouchableOpacity
+                          style={[styles.viewIdBtn, { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 }]}
+                          onPress={async () => {
+                            setPreviewUri(idOpenUri || idProofUri);
+                            setIdPreviewVisible(true);
+                          }}
+                        >
+                          <Text style={[styles.viewIdText, { fontSize: 10 }]}>VIEW</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => {
+                            setIdProofUri("");
+                            setIdOpenUri("");
+                          }}
+                          style={{ marginLeft: 8 }}
+                        >
+                          <Ionicons name="trash-outline" size={20} color={COLORS.ERROR} />
+                        </TouchableOpacity>
+                      </View>
+                    ) : (
+                      <TouchableOpacity
+                        style={[styles.uploadAction, { padding: 10, borderRadius: 12 }]}
+                        activeOpacity={0.7}
+                        onPress={async () => {
+                          try {
+                            const res = await DocumentPicker.getDocumentAsync({
+                              type: ["image/*", "application/pdf"],
+                            });
+                            if (!res.canceled) {
+                              setIdProofFile(res.assets[0].name);
+                              setIdProofUri(res.assets[0].uri);
+                            }
+                          } catch (err) {
+                            console.log("Picker error:", err);
+                          }
+                        }}
+                      >
+                        <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: "rgba(95, 37, 159, 0.1)", alignItems: "center", justifyContent: "center" }}>
+                          <Ionicons name="cloud-upload-outline" size={20} color={COLORS.PRIMARY} />
+                        </View>
+                        <View style={{ marginLeft: 12 }}>
+                          <Text style={[styles.uploadActionText, { fontSize: 14, marginLeft: 0 }]}>Upload Identity Proof</Text>
+                          <Text style={{ fontSize: 11, color: COLORS.TEXT_LIGHT }}>PDF or Image preferred</Text>
+                        </View>
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 </View>
-                {/* <TouchableOpacity
-                  style={[styles.addBtn, !isFormValid() && { opacity: 0.5 }]}
-                  onPressIn={addTenant}
-                  disabled={!isFormValid()}
-                >
-                  <Text style={styles.addBtnText}>Add Tenant</Text>
-                </TouchableOpacity> */}
-                {/* <TouchableOpacity
-                style={[styles.addBtn, !isFormValid() && { opacity: 0.5 }]}
-                   onPress={saveTenant}
-                   >
-                <Text>Add Tenant</Text>
-               </TouchableOpacity> */}
+
                 <TouchableOpacity
-                  style={[styles.addBtn, !isFormValid() && { opacity: 0.5 }]}
-                  onPress={() => {
-                    // addTenant();     // updates UI
-                    saveTenant();    // sends to backend
-                  }}
+                  style={[styles.submitBtn, !isFormValid() && styles.submitBtnDisabled]}
+                  onPress={() => saveTenant()}
                   disabled={!isFormValid()}
                 >
-                  <Text style={styles.addBtnText}>Add Tenant</Text>
+                  <Text style={styles.submitBtnText}>Confirm Registration</Text>
+                  <Ionicons name="checkmark-done" size={24} color={COLORS.WHITE} />
                 </TouchableOpacity>
               </ScrollView>
             </View>
           </KeyboardAvoidingView>
         </View>
       </Modal>
-      <Modal transparent visible={idPreviewVisible} animationType="fade">
-        <View style={styles.previewOverlay}>
-          <View style={styles.previewCard}>
-            <View style={styles.modalHeaderRow}>
-              <Text style={styles.modalTitle}>ID Preview</Text>
-              <View style={styles.headerActions}>
-                <TouchableOpacity
-                  style={[styles.zoomBtn, { marginRight: 6 }]}
-                  onPress={() => {
-                    const next = Math.min(
-                      3,
-                      Math.round((previewScale + 0.2) * 10) / 10,
-                    );
-                    setPreviewScale(next);
-                  }}
-                >
-                  <Text style={styles.zoomBtnText}>+</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.zoomBtn, { marginRight: 10 }]}
-                  onPress={() => {
-                    const next = Math.max(
-                      1,
-                      Math.round((previewScale - 0.2) * 10) / 10,
-                    );
-                    setPreviewScale(next);
-                  }}
-                >
-                  <Text style={styles.zoomBtnText}>-</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setIdPreviewVisible(false)}>
-                  <Text style={styles.modalClose}>×</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-            <PinchGestureHandler
-              onGestureEvent={(e) => {
-                const scale = e.nativeEvent.scale ?? 1;
-                setPreviewScale((prev) =>
-                  Math.min(3, Math.max(1, prev * scale)),
-                );
-              }}
-              onHandlerStateChange={onPinchStateChange}
+
+      {/* ID Preview Modal */ }
+  <Modal transparent visible={idPreviewVisible} animationType="fade">
+    <View style={styles.previewOverlay}>
+      <View style={styles.previewCard}>
+        <View style={styles.previewHeader}>
+          <Text style={[styles.modalTitle, { color: COLORS.TEXT_PRIMARY }]}>ID Preview</Text>
+          <View style={styles.previewZoomControls}>
+            <TouchableOpacity
+              style={styles.zoomIconBtn}
+              onPress={() => setPreviewScale(Math.max(1, previewScale - 0.2))}
             >
-              <ScrollView
-                style={styles.previewContentClip}
-                contentContainerStyle={{ alignItems: "stretch" }}
-              >
-                {previewUri ? (
-                  previewUri.toLowerCase().endsWith(".pdf") ? (
-                    Platform.OS === "android" ? (
-                      /^https?:/i.test(previewUri) ? (
-                        <WebView
-                          source={{
-                            uri:
-                              "https://docs.google.com/gview?embedded=true&url=" +
-                              encodeURIComponent(previewUri),
-                          }}
-                          style={{
-                            width: "100%",
-                            height: Math.round(360 * previewScale),
-                          }}
-                          originWhitelist={["*"]}
-                        />
-                      ) : (
-                        <View
-                          style={{ alignItems: "center", paddingVertical: 12 }}
-                        >
-                          <Text style={styles.tenantMeta}>
-                            PDF preview not supported here on Android
-                          </Text>
-                          <TouchableOpacity
-                            style={[
-                              styles.viewBtn,
-                              { marginTop: 8, width: 160 },
-                            ]}
-                            onPress={async () => {
-                              try {
-                                await Linking.openURL(previewUri);
-                              } catch (_) { }
-                            }}
-                          >
-                            <Text style={styles.viewBtnText}>
-                              Open Externally
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-                      )
-                    ) : idPreviewHtml ? (
-                      <WebView
-                        source={{ html: idPreviewHtml }}
-                        style={{
-                          width: "100%",
-                          height: Math.round(360 * previewScale),
-                        }}
-                        originWhitelist={["*"]}
-                      />
-                    ) : (
-                      <WebView
-                        source={{ uri: previewUri }}
-                        style={{
-                          width: "100%",
-                          height: Math.round(360 * previewScale),
-                        }}
-                        originWhitelist={["*"]}
-                      />
-                    )
-                  ) : (
-                    <Image
-                      source={{ uri: previewUri }}
-                      style={{
-                        width: "100%",
-                        height: Math.round(360 * previewScale),
-                        borderRadius: 12,
-                        backgroundColor: "#F9FAFB",
-                      }}
-                      resizeMode="contain"
-                    />
-                  )
-                ) : (
-                  <Text style={styles.tenantMeta}>No preview available</Text>
-                )}
-              </ScrollView>
-            </PinchGestureHandler>
+              <Ionicons name="remove" size={20} color={COLORS.PRIMARY} />
+            </TouchableOpacity>
+            <Text style={styles.zoomIndicator}>{Math.round(previewScale * 100)}%</Text>
+            <TouchableOpacity
+              style={styles.zoomIconBtn}
+              onPress={() => setPreviewScale(Math.min(3, previewScale + 0.2))}
+            >
+              <Ionicons name="add" size={20} color={COLORS.PRIMARY} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setIdPreviewVisible(false)}
+              style={{ marginLeft: 8 }}
+            >
+              <Ionicons name="close-circle" size={32} color={COLORS.TEXT_LIGHT} />
+            </TouchableOpacity>
           </View>
         </View>
-      </Modal>
+
+        <PinchGestureHandler
+          onGestureEvent={(e) => {
+            const scale = e.nativeEvent.scale ?? 1;
+            setPreviewScale((prev) => Math.min(3, Math.max(1, prev * scale)));
+          }}
+          onHandlerStateChange={onPinchStateChange}
+        >
+          <View style={styles.previewContent}>
+            <ScrollView
+              contentContainerStyle={{ alignItems: "center" }}
+              showsVerticalScrollIndicator={false}
+            >
+              {previewUri ? (
+                previewUri.toLowerCase().endsWith(".pdf") ? (
+                  <WebView
+                    source={{
+                      uri: Platform.OS === "android" && /^https?:/i.test(previewUri)
+                        ? "https://docs.google.com/gview?embedded=true&url=" + encodeURIComponent(previewUri)
+                        : previewUri,
+                    }}
+                    style={{
+                      width: Dimensions.get("window").width - 80,
+                      height: 400 * previewScale,
+                    }}
+                  />
+                ) : (
+                  <Image
+                    source={{ uri: previewUri }}
+                    style={{
+                      width: Dimensions.get("window").width - 40,
+                      height: 400 * previewScale,
+                    }}
+                    resizeMode="contain"
+                  />
+                )
+              ) : (
+                <Text style={{ padding: 20 }}>No preview available</Text>
+              )}
+            </ScrollView>
+          </View>
+        </PinchGestureHandler>
+      </View>
+    </View>
+  </Modal>
     </ScrollView>
   );
 }
@@ -2714,14 +1877,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f7eeee",
     padding: 10,
-    // fontSize: 62,
-    // fontWeight: 600,
   },
   welcome: {
-    fontSize: 28,
-    fontWeight: 600,
-    marginTop: 0,
-
+    fontSize: 24,
+    fontWeight: "800",
+    color: COLORS.TEXT_PRIMARY,
+    marginTop: 10,
+    letterSpacing: -0.5,
   },
   contentRow: {
     flexDirection: "row",
@@ -2731,38 +1893,38 @@ const styles = StyleSheet.create({
   sidebar: {
     width: 64,
     height: CARD_HEIGHT,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#eee",
-    backgroundColor: "#fff",
+    borderRadius: 20,
+    backgroundColor: COLORS.WHITE,
     padding: 8,
     alignItems: "center",
-    gap: 8,
-  },
-  sidebarScroll: {
-    width: "100%",
-  },
-  sidebarScrollContent: {
-    alignItems: "center",
-    gap: 8,
+    gap: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 3,
   },
   sideButton: {
-    width: "100%",
-    paddingVertical: 10,
-    borderRadius: 8,
-    backgroundColor: "#f2f2f2",
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: "#F3F4F6",
     alignItems: "center",
+    justifyContent: "center",
   },
   sideButtonActive: {
-    backgroundColor: "#0a7ea4",
+    backgroundColor: COLORS.PRIMARY,
+    shadowColor: COLORS.PRIMARY,
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    elevation: 4,
   },
   sideButtonText: {
     fontSize: 14,
-    color: "#333",
-    fontWeight: "600",
+    color: COLORS.TEXT_SECONDARY,
+    fontWeight: "700",
   },
   sideButtonTextActive: {
-    color: "#fff",
+    color: COLORS.WHITE,
   },
   sideBarProgress: {
     width: "100%",
@@ -2798,52 +1960,48 @@ const styles = StyleSheet.create({
   cardScroll: {
     flex: 1,
   },
-
-  // header: {
-  //   fontSize: 62,
-  //   fontWeight: 600,
-  // },
-
   subHeader: {
     fontSize: 62,
     color: "gray",
     marginBottom: 20,
-
   },
-
   statsContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 20,
+    gap: 10,
   },
-
   statBox: {
-    width: "30%",
+    flex: 1,
     padding: 15,
-    borderRadius: 12,
+    borderRadius: 18,
     alignItems: "center",
+    backgroundColor: COLORS.WHITE,
+    shadowColor: "#000",
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.02)",
   },
-  statBoxSelected: {
-    borderWidth: 2,
-    borderColor: "#0a7ea4",
-  },
-
   statNumber: {
-    fontSize: 20,
-    fontWeight: "bold",
+    fontSize: 22,
+    fontWeight: "800",
+    color: COLORS.TEXT_PRIMARY,
   },
-
   statLabel: {
-    fontSize: 12,
-    color: "gray",
+    fontSize: 11,
+    color: COLORS.TEXT_SECONDARY,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    marginTop: 2,
   },
-
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 0,
+    fontSize: 20,
+    fontWeight: "800",
+    color: COLORS.TEXT_PRIMARY,
+    letterSpacing: -0.5,
   },
-
   floorTitle: {
     marginTop: 0,
     marginBottom: 8,
@@ -2868,13 +2026,11 @@ const styles = StyleSheet.create({
     color: "#666",
     marginRight: 12,
   },
-
   roomGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 10,
   },
-
   roomBox: {
     width: "28%",
     padding: 12,
@@ -2882,18 +2038,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 10,
   },
-
   roomNumber: {
     color: "#fff",
     fontWeight: "bold",
     fontSize: 15,
   },
-
   roomText: {
     color: "#fff",
     fontSize: 11,
   },
-
   plus: {
     color: "#fff",
     fontSize: 16,
@@ -2912,317 +2065,347 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  controlText: {
-    color: "#333",
-    fontWeight: "700",
-  },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
-    justifyContent: "flex-start",
-    alignItems: "stretch",
-    padding: 0,
+    backgroundColor: "rgba(0,0,0,0.5)",
   },
   modalCard: {
-    width: "100%",
-    height: "100%",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 0,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#ddd",
-  },
-  modalContentScroll: {
+    backgroundColor: COLORS.BACKGROUND,
     flex: 1,
-  },
-  previewCard: {
-    width: "100%",
-    maxWidth: 420,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    position: "relative",
-  },
-  previewOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 16,
-  },
-  previewImage: {
-    width: "100%",
-    height: 360,
-    borderRadius: 12,
-    backgroundColor: "#F9FAFB",
-  },
-  previewWebView: {
-    width: "100%",
-    height: 360,
-    borderRadius: 12,
-    backgroundColor: "#F9FAFB",
-  },
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  previewContentClip: {
-    height: 360,
     overflow: "hidden",
-    borderRadius: 12,
-    backgroundColor: "#F9FAFB",
-  },
-  previewZoom: {},
-  modalHeaderRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-    paddingTop: 8,
   },
   modalTitle: {
     fontSize: 22,
-    fontWeight: "700",
-  },
-  modalClose: {
-    fontSize: 24,
+    fontWeight: "800",
+    color: COLORS.WHITE,
+    letterSpacing: 0.5,
   },
   modalCloseBtn: {
-    position: "absolute",
-    right: 8,
-    top: -8,
-    padding: 4,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    padding: 6,
+    borderRadius: 12,
   },
-  modalRow: {
-    marginBottom: 10,
-  },
-  modalLabel: {
-    fontSize: 12,
-    color: "#555",
-    marginBottom: 6,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    backgroundColor: "#F9FAFB",
-  },
-  inputError: {
-    borderColor: "#E74C3C",
-  },
-  uploadBtn: {
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    backgroundColor: "#F9FAFB",
-    alignItems: "flex-start",
-  },
-  uploadBtnText: {
-    color: "#333",
-    fontSize: 14,
-  },
-  viewBtn: {
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: "#0a7ea4",
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    backgroundColor: "#E6F7ED",
-    alignItems: "center",
-    width: 120,
-  },
-  viewBtnText: {
-    color: "#0a7ea4",
-    fontWeight: "700",
-  },
-  bedPickerRow: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  bedBtn: {
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: "#fff",
-  },
-  bedBtnActive: {
-    backgroundColor: "#0a7ea4",
-    borderColor: "#0a7ea4",
-  },
-  bedBtnOccupied: {
-    backgroundColor: "#E6F0F7",
-    borderColor: "#9BBBD6",
-  },
-  bedBtnText: {
-    color: "#333",
-    fontWeight: "600",
-  },
-  bedBtnTextActive: {
-    color: "#fff",
-  },
-  bedBtnTextOccupied: {
-    color: "#0a7ea4",
-    fontWeight: "700",
-  },
-  addBtn: {
-    marginTop: 12,
-    backgroundColor: "#0a7ea4",
-    borderRadius: 10,
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  addBtnText: {
-    color: "#fff",
-    fontWeight: "700",
-  },
-  smallBtn: {
-    height: 30,
-    paddingHorizontal: 10,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: "#0a7ea4",
-    backgroundColor: "#0a7ea4",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  smallBtnText: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  zoomOverlay: {
-    position: "absolute",
-    right: 8,
-    top: 8,
-    flexDirection: "row",
-    gap: 8,
-    zIndex: 1000,
-  },
-  zoomBtn: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 20,
-    width: 36,
-    height: 36,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  zoomBtnText: {
-    color: "#333",
-    fontSize: 18,
-    fontWeight: "700",
-    lineHeight: 20,
-  },
-  modalStatsRow: {
+  modalHeaderBar: {
+    paddingTop: Platform.OS === "ios" ? 50 : 20,
+    backgroundColor: COLORS.PRIMARY,
+    paddingBottom: 20,
+    paddingHorizontal: 20,
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 12,
-  },
-  modalStatBlock: {
-    gap: 4,
-  },
-  modalStatLabel: {
-    fontSize: 12,
-    color: "#555",
-  },
-  modalStatValue: {
-    fontSize: 20,
-    fontWeight: "700",
-  },
-  modalSectionHeader: {
-    marginBottom: 8,
-    marginTop: 4,
-  },
-  modalSectionTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#111",
-  },
-  currentTenantsBox: {
-    borderWidth: 0,
-    padding: 0,
-    backgroundColor: "#F9FAFB",
-    marginBottom: 12,
-    gap: 8,
-  },
-  tenantCard: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    padding: 10,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#eee",
-    borderRadius: 10,
-    marginHorizontal: 6,
+    alignItems: "center",
     shadowColor: "#000",
-    shadowOpacity: 0.03,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 5,
   },
-  tenantRow: {
+  modalStatsCards: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    padding: 10,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#eee",
-    borderRadius: 10,
-    marginHorizontal: 6,
-    marginBottom: 0,
+    gap: 12,
+    paddingTop: 12,
+    marginBottom: 10,
+  },
+  statBadge: {
+    flex: 1,
+    padding: 12,
+    borderRadius: 16,
+    alignItems: "center",
+  },
+  statBadgeLabel: {
+    fontSize: 10,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    marginBottom: 2,
+  },
+  statBadgeValue: {
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  modalContentScroll: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 24,
+  },
+  formSection: {
+    backgroundColor: COLORS.WHITE,
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 12,
     shadowColor: "#000",
-    shadowOpacity: 0.03,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.02)",
   },
-  actionCol: {
-    marginLeft: 6,
-    alignItems: "stretch",
-    justifyContent: "flex-start",
-    width: 80,
+  cardPersonal: {
+    backgroundColor: COLORS.WHITE,
+    borderColor: "rgba(95, 37, 159, 0.1)", // PRIMARY with low opacity
+    borderWidth: 1,
   },
-  tenantName: {
-    fontWeight: "600",
-    color: "#111",
+  cardRoom: {
+    backgroundColor: COLORS.WHITE,
+    borderColor: "rgba(95, 37, 159, 0.1)",
+    borderWidth: 1,
   },
-  tenantMeta: {
+  cardLease: {
+    backgroundColor: COLORS.WHITE,
+    borderColor: "rgba(95, 37, 159, 0.1)",
+    borderWidth: 1,
+  },
+  formSectionTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: COLORS.TEXT_PRIMARY,
+    marginBottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  inputGroup: {
+    marginBottom: 16,
+  },
+  inputLabel: {
     fontSize: 12,
-    color: "#555",
+    fontWeight: "700",
+    color: COLORS.TEXT_SECONDARY,
+    marginBottom: 6,
+    marginLeft: 4,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
-  tenantDelete: {
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.WHITE,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    height: 48,
+    shadowColor: "#000",
+    shadowOpacity: 0.02,
+    shadowRadius: 5,
+    elevation: 1,
+  },
+  inputIcon: {
+    marginRight: 12,
+  },
+  modernInput: {
+    flex: 1,
     fontSize: 16,
-    color: "#E74C3C",
-    paddingHorizontal: 8,
+    color: COLORS.TEXT_PRIMARY,
+    fontWeight: "600",
   },
-  emptyTenants: {
-    color: "#777",
-    fontSize: 12,
+  inputErrorBorder: {
+    borderWidth: 1.5,
+    borderColor: COLORS.ERROR,
+  },
+  rowContainer: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  flex1: {
+    flex: 1,
+  },
+  bedSelectionGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+  },
+  bedCard: {
+    width: "22%",
+    aspectRatio: 1,
+    borderRadius: 16,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: COLORS.WHITE,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  bedCardSelected: {
+    backgroundColor: COLORS.PRIMARY,
+    transform: [{ scale: 1.05 }],
+  },
+  bedCardOccupied: {
+    backgroundColor: "rgba(0,0,0,0.05)",
+    opacity: 0.4,
+  },
+  bedCardText: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: COLORS.TEXT_PRIMARY,
+  },
+  bedCardTextSelected: {
+    color: COLORS.WHITE,
+  },
+  uploadAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.7)",
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: COLORS.PRIMARY,
+  },
+  uploadActionText: {
+    marginLeft: 10,
+    color: COLORS.PRIMARY,
+    fontWeight: "700",
+    fontSize: 15,
+  },
+  idMiniPreview: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.WHITE,
+    borderRadius: 16,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: COLORS.SUCCESS,
+  },
+  idMiniPreviewText: {
+    flex: 1,
+    fontSize: 13,
+    color: COLORS.SUCCESS,
+    fontWeight: "600",
+    marginLeft: 10,
+  },
+  viewIdBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: COLORS.SUCCESS,
+    borderRadius: 8,
+  },
+  viewIdText: {
+    color: COLORS.WHITE,
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  submitBtn: {
+    backgroundColor: COLORS.PRIMARY,
+    borderRadius: 12,
+    height: 54,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginHorizontal: 16,
+    marginBottom: 32,
+    shadowColor: COLORS.PRIMARY,
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  submitBtnDisabled: {
+    backgroundColor: COLORS.TEXT_LIGHT,
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  submitBtnText: {
+    color: COLORS.WHITE,
+    fontSize: 18,
+    fontWeight: "800",
+    marginRight: 10,
+  },
+  previewOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.9)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  previewCard: {
+    width: "95%",
+    backgroundColor: COLORS.WHITE,
+    borderRadius: 30,
+    overflow: "hidden",
+    maxHeight: "85%",
+  },
+  previewHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 20,
+    backgroundColor: "#F9FAFB",
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.BORDER,
+  },
+  previewZoomControls: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 15,
+  },
+  zoomIndicator: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: COLORS.PRIMARY,
+    minWidth: 50,
+    textAlign: "center",
+  },
+  zoomIconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: COLORS.WHITE,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  previewContent: {
+    padding: 10,
+    backgroundColor: "#F3F4F6",
   },
   badge: {
     position: "absolute",
     right: -6,
     top: -4,
-    backgroundColor: "red",
+    backgroundColor: COLORS.ERROR,
     borderRadius: 10,
-    minWidth: 18,
-    height: 18,
+    paddingHorizontal: 6,
+    minWidth: 20,
+    height: 20,
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: 4,
   },
-
   badgeText: {
-    color: "#fff",
-    fontSize: 10,
-    fontWeight: "bold",
+    color: COLORS.WHITE,
+    fontSize: 11,
+    fontWeight: "900",
+  },
+  tenantCard: {
+    backgroundColor: COLORS.WHITE,
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.02)",
+  },
+  tenantName: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: COLORS.TEXT_PRIMARY,
+  },
+  tenantMeta: {
+    fontSize: 13,
+    color: COLORS.TEXT_SECONDARY,
+    fontWeight: "600",
+  },
+  tenantDelete: {
+    fontSize: 18,
+    color: COLORS.ERROR,
+    paddingHorizontal: 8,
+  },
+  emptyTenants: {
+    color: COLORS.TEXT_LIGHT,
+    fontSize: 14,
+    fontStyle: "italic",
+    textAlign: "center",
+    marginVertical: 10,
   },
 });
