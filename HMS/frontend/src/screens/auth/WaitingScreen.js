@@ -68,6 +68,7 @@ export default function WaitingScreen({ navigation }) {
       <Text style={styles.timer}>
         {hours}h : {minutes}m : {seconds}s
       </Text>
+
     </View>
   );
 }
@@ -77,28 +78,37 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#ffffff",
+    backgroundColor: "#ffffff", // Pure white to match image background
+    padding: 20,
   },
   image: {
-    width: 160,   // 👈 increased size
-    height: 160,
-    marginBottom: 20,
+    width: 180,
+    height: 180,
+    marginBottom: 30,
   },
   title: {
     fontSize: 28,
     fontWeight: "bold",
-    color: "#000",  // 👈 fixed visibility
+    color: "#1e293b",
     marginTop: 10,
+    textAlign: "center",
   },
   subtitle: {
-    marginTop: 10,
+    marginTop: 15,
     fontSize: 16,
-    color: "#131724",
+    color: "#64748b",
+    textAlign: "center",
+    lineHeight: 24,
   },
   timer: {
-    marginTop: 20,
-    fontSize: 22,
+    marginTop: 30,
+    fontSize: 24,
     color: "#3094c7",
     fontWeight: "bold",
+    backgroundColor: "#e0f2fe",
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    overflow: "hidden",
   },
 });

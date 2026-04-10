@@ -27,6 +27,7 @@ import {
   TouchableWithoutFeedback,
   UIManager,
   View,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -112,6 +113,7 @@ export default function OwnerCommercialSection() {
     documents: { property: null, identityProof: null, homePics: [] },
     floorsData: [],
   };
+  const [isLoading, setIsLoading] = useState(false);
   // const [form, setForm] = useState(initialForm);
   // const handleUpdateFloors = useCallback((floors) => {
   //   setForm((prev) => ({ ...prev, floorsData: floors }));
@@ -850,6 +852,7 @@ export default function OwnerCommercialSection() {
     {
       text: "Submit",
       onPress: async () => {
+        setIsLoading(true);
         console.log("SUBMITTING...");
         try {
           const formData = new FormData();
@@ -917,20 +920,23 @@ export default function OwnerCommercialSection() {
           }
 
           if (response.ok) {
+            global.ownerEmail = form.email; // Set global email for WaitingScreen
             Alert.alert("Success", "Registration successful!", [
               {
                 text: "OK",
                 onPress: () =>
-                  navigation.replace("OwnerLoginScreen"),
+                  navigation.replace("WaitingScreen"),
               },
             ]);
           } else {
             console.log("ERROR RESPONSE:", result);
-            Alert.alert("Error", "Registration failed");
+            Alert.alert("Error", "Registration failed: " + (result?.message || "Please check your input."));
           }
         } catch (error) {
           console.log("NETWORK ERROR:", error);
           Alert.alert("Error", "Network error: " + error.message);
+        } finally {
+          setIsLoading(false);
         }
       },
     },
@@ -945,6 +951,14 @@ export default function OwnerCommercialSection() {
 
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={{ flex: 1 }}>
+          <Modal transparent visible={isLoading} animationType="fade">
+            <View style={styles.loadingOverlay}>
+              <View style={styles.loadingCard}>
+                <ActivityIndicator size="large" color={NAVY} />
+                <Text style={styles.loadingText}>Submitting registration...</Text>
+              </View>
+            </View>
+          </Modal>
           <View style={styles.page}>
             <View style={styles.card}>
               <Text style={styles.title}>
@@ -5498,4 +5512,23 @@ const styles = StyleSheet.create({
   mapToggleActive: { backgroundColor: LIGHT_PURPLE, borderColor: LIGHT_PURPLE },
   mapToggleText: { color: GRAY, fontWeight: "700", fontSize: 12 },
   mapToggleTextActive: { color: LIGHT_PURPLE },
+  loadingOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  loadingCard: {
+    backgroundColor: WHITE,
+    padding: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    elevation: 5,
+  },
+  loadingText: {
+    marginTop: 15,
+    fontSize: 16,
+    fontWeight: "600",
+    color: NAVY,
+  },
 });

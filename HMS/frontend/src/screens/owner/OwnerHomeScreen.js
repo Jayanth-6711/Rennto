@@ -404,17 +404,17 @@ export default function BuildingScreen({ route }) {
       : apartmentCounts[key] ?? 0; // ✅ apartment + commercial
   };
 
- const getTileColor = (floorLabel, unitLabel) => {
-  const c = getCount(floorLabel, unitLabel);
+  const getTileColor = (floorLabel, unitLabel) => {
+    const c = getCount(floorLabel, unitLabel);
 
-  if (filterMode === "occupied") return "#aaf8c5"; // light green
-  if (filterMode === "empty") return "#f28f8f";    // light red
-  if (filterMode === null) return "#c0b4f3";       // light violet
+    if (filterMode === "occupied") return "#aaf8c5"; // light green
+    if (filterMode === "empty") return "#f28f8f";    // light red
+    if (filterMode === null) return "#c0b4f3";       // light violet
 
-  if (c === 0) return "#f28f8f";     // empty
-  if (c >= 4) return "#aaf8c5";      // full
-  return "#FEF3C7";                  // partial light yellow
-};
+    if (c === 0) return "#f28f8f";     // empty
+    if (c >= 4) return "#aaf8c5";      // full
+    return "#FEF3C7";                  // partial light yellow
+  };
   const snap = cardWidth + SPACING;
   const handleSelectFloor = (idx) => {
     setActiveIndex(idx);
@@ -950,111 +950,111 @@ export default function BuildingScreen({ route }) {
       </View>
       {/* <Text style={styles.welcome}>Hello, {ownerName}</Text> */}
 
-<View style={styles.statsContainer}>
-  
-  {/* Occupied */}
-  <TouchableOpacity
-    style={[
-      styles.statBox,
-      {
-        backgroundColor:
-          filterMode === "occupied" ? "#22C55E" : "#22C55E20",
-      },
-    ]}
-    onPress={() => setFilterMode("occupied")}
-  >
-    <Ionicons
-      name="bed"
-      size={26}
-      color={filterMode === "occupied" ? "#fff" : "#22C55E"}
-    />
-    <Text
-      style={[
-        styles.statNumber,
-        { color: filterMode === "occupied" ? "#fff" : "#22C55E" },
-      ]}
-    >
-      {occupiedRooms}
-    </Text>
-    <Text
-      style={[
-        styles.statLabel,
-        { color: filterMode === "occupied" ? "#fff" : "#22C55E" },
-      ]}
-    >
-      Occupied
-    </Text>
-  </TouchableOpacity>
+      <View style={styles.statsContainer}>
 
-  {/* Empty */}
-  <TouchableOpacity
-    style={[
-      styles.statBox,
-      {
-        backgroundColor:
-          filterMode === "empty" ? "#EF4444" : "#EF444420",
-      },
-    ]}
-    onPress={() => setFilterMode("empty")}
-  >
-    <Ionicons
-      name="home-outline"
-      size={26}
-      color={filterMode === "empty" ? "#fff" : "#EF4444"}
-    />
-    <Text
-      style={[
-        styles.statNumber,
-        { color: filterMode === "empty" ? "#fff" : "#EF4444" },
-      ]}
-    >
-      {emptyRooms}
-    </Text>
-    <Text
-      style={[
-        styles.statLabel,
-        { color: filterMode === "empty" ? "#fff" : "#EF4444" },
-      ]}
-    >
-      Empty
-    </Text>
-  </TouchableOpacity>
+        {/* Occupied */}
+        <TouchableOpacity
+          style={[
+            styles.statBox,
+            {
+              backgroundColor:
+                filterMode === "occupied" ? "#22C55E" : "#22C55E20",
+            },
+          ]}
+          onPress={() => setFilterMode("occupied")}
+        >
+          <Ionicons
+            name="bed"
+            size={26}
+            color={filterMode === "occupied" ? "#fff" : "#22C55E"}
+          />
+          <Text
+            style={[
+              styles.statNumber,
+              { color: filterMode === "occupied" ? "#fff" : "#22C55E" },
+            ]}
+          >
+            {occupiedRooms}
+          </Text>
+          <Text
+            style={[
+              styles.statLabel,
+              { color: filterMode === "occupied" ? "#fff" : "#22C55E" },
+            ]}
+          >
+            Occupied
+          </Text>
+        </TouchableOpacity>
 
-  {/* Total */}
-  <TouchableOpacity
-    style={[
-      styles.statBox,
-      {
-        backgroundColor:
-          filterMode === null ? "#7C3AED" : "#7C3AED20",
-      },
-    ]}
-    onPress={() => setFilterMode(null)}
-  >
-    <Ionicons
-      name="business-outline"
-      size={26}
-      color={filterMode === null ? "#fff" : "#7C3AED"}
-    />
-    <Text
-      style={[
-        styles.statNumber,
-        { color: filterMode === null ? "#fff" : "#7C3AED" },
-      ]}
-    >
-      {totalRooms}
-    </Text>
-    <Text
-      style={[
-        styles.statLabel,
-        { color: filterMode === null ? "#fff" : "#7C3AED" },
-      ]}
-    >
-      Total
-    </Text>
-  </TouchableOpacity>
+        {/* Empty */}
+        <TouchableOpacity
+          style={[
+            styles.statBox,
+            {
+              backgroundColor:
+                filterMode === "empty" ? "#EF4444" : "#EF444420",
+            },
+          ]}
+          onPress={() => setFilterMode("empty")}
+        >
+          <Ionicons
+            name="home-outline"
+            size={26}
+            color={filterMode === "empty" ? "#fff" : "#EF4444"}
+          />
+          <Text
+            style={[
+              styles.statNumber,
+              { color: filterMode === "empty" ? "#fff" : "#EF4444" },
+            ]}
+          >
+            {emptyRooms}
+          </Text>
+          <Text
+            style={[
+              styles.statLabel,
+              { color: filterMode === "empty" ? "#fff" : "#EF4444" },
+            ]}
+          >
+            Empty
+          </Text>
+        </TouchableOpacity>
 
-</View>
+        {/* Total */}
+        <TouchableOpacity
+          style={[
+            styles.statBox,
+            {
+              backgroundColor:
+                filterMode === null ? "#7C3AED" : "#7C3AED20",
+            },
+          ]}
+          onPress={() => setFilterMode(null)}
+        >
+          <Ionicons
+            name="business-outline"
+            size={26}
+            color={filterMode === null ? "#fff" : "#7C3AED"}
+          />
+          <Text
+            style={[
+              styles.statNumber,
+              { color: filterMode === null ? "#fff" : "#7C3AED" },
+            ]}
+          >
+            {totalRooms}
+          </Text>
+          <Text
+            style={[
+              styles.statLabel,
+              { color: filterMode === null ? "#fff" : "#7C3AED" },
+            ]}
+          >
+            Total
+          </Text>
+        </TouchableOpacity>
+
+      </View>
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Building View</Text>
@@ -1237,59 +1237,59 @@ export default function BuildingScreen({ route }) {
 </View> */}
                 <View style={styles.roomGrid}>
                   {(item.units || [])
-  .filter((unit) => {
-    const count = getCount(item.floor, unit.label);
+                    .filter((unit) => {
+                      const count = getCount(item.floor, unit.label);
 
-    if (filterMode === "occupied") return count > 0;
-    if (filterMode === "empty") return count === 0;
-    return true; // total
-  })
-  .map((unit, i) => (
-                    <TouchableOpacity
-                      key={unit.label || i}
-                      style={[
-                        styles.roomBox,
-                        { backgroundColor: getTileColor(item.floor, unit.label) },
-                      ]}
-                      // onPress={() => openTenantModal(item.floor, unit.id)}
-                      onPress={() => openTenantModal(item.floor, unit.label)}
-                    // onPress={() => openTenantModal(item.floorNo, unit.roomNo)}
-                    >
-                      {stayType === "hostel" && (
-                        <>
-                          <Text style={styles.roomNumber}>{unit.label}</Text>
-                          <Text style={styles.roomText}>
-                            {getCount(item.floor, unit.label)}/{unit.beds} beds
-                          </Text>
-                        </>
-                      )}
+                      if (filterMode === "occupied") return count > 0;
+                      if (filterMode === "empty") return count === 0;
+                      return true; // total
+                    })
+                    .map((unit, i) => (
+                      <TouchableOpacity
+                        key={unit.label || i}
+                        style={[
+                          styles.roomBox,
+                          { backgroundColor: getTileColor(item.floor, unit.label) },
+                        ]}
+                        // onPress={() => openTenantModal(item.floor, unit.id)}
+                        onPress={() => openTenantModal(item.floor, unit.label)}
+                      // onPress={() => openTenantModal(item.floorNo, unit.roomNo)}
+                      >
+                        {stayType === "hostel" && (
+                          <>
+                            <Text style={styles.roomNumber}>{unit.label}</Text>
+                            <Text style={styles.roomText}>
+                              {getCount(item.floor, unit.label)}/{unit.beds} beds
+                            </Text>
+                          </>
+                        )}
 
-                      {stayType === "apartment" && (
-                        <>
-                          <Text style={styles.roomNumber}>{unit.label}</Text>
-                          <Text style={styles.roomText}>{unit.type}</Text>
-                        </>
-                      )}
+                        {stayType === "apartment" && (
+                          <>
+                            <Text style={styles.roomNumber}>{unit.label}</Text>
+                            <Text style={styles.roomText}>{unit.type}</Text>
+                          </>
+                        )}
 
-                      {/* {stayType === "commercial" && (
+                        {/* {stayType === "commercial" && (
   <Text style={styles.roomNumber}>{unit.label}</Text>
 )} */}
-                      {stayType === "commercial" && (
-                        <>
-                          <Text style={styles.roomNumber}>Section {unit.label}</Text>
-                          <Text style={styles.roomText}>{unit.area} sq.ft</Text>
-                        </>
-                      )}
-                      <View style={styles.controlsRow}>
-                        <TouchableOpacity
-                          style={styles.controlBtn}
-                          onPress={() => openTenantModal(item.floor, unit.label)}
-                        >
-                          <Text style={styles.controlText}>+</Text>
-                        </TouchableOpacity>
-                      </View>
-                    </TouchableOpacity>
-                  ))}
+                        {stayType === "commercial" && (
+                          <>
+                            <Text style={styles.roomNumber}>Section {unit.label}</Text>
+                            <Text style={styles.roomText}>{unit.area} sq.ft</Text>
+                          </>
+                        )}
+                        <View style={styles.controlsRow}>
+                          <TouchableOpacity
+                            style={styles.controlBtn}
+                            onPress={() => openTenantModal(item.floor, unit.label)}
+                          >
+                            <Text style={styles.controlText}>+</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </TouchableOpacity>
+                    ))}
                 </View>
                 {/* <View style={styles.roomGrid}>
                   {(filterMode === "occupied"
@@ -2785,16 +2785,16 @@ const styles = StyleSheet.create({
   slider: {
     flex: 1,
   },
-card: {
-  backgroundColor: "#FFFFFF",
-  borderRadius: 18,
-  padding: 12,
-  shadowColor: "#000",
-  shadowOpacity: 0.08,
-  shadowRadius: 8,
-  shadowOffset: { width: 0, height: 4 },
-  elevation: 4,
-},
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    padding: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
   cardScroll: {
     flex: 1,
   },
@@ -3226,4 +3226,3 @@ card: {
     fontWeight: "bold",
   },
 });
-

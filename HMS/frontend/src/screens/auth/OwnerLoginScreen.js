@@ -75,16 +75,20 @@ export default function OwnerLoginScreen({ navigation }) {
       console.log("LOGIN RESPONSE:", data);
  
     if (response.ok) {
- await AsyncStorage.setItem("ownerEmail", email);
-  alert("Login Successful");
- 
-  navigation.navigate("OwnerNavigation", {
-  email: email.trim(),
-});
- 
-} else {
-  alert(data.error || "Login failed");
-}
+      await AsyncStorage.setItem("ownerEmail", email);
+      alert("Login Successful");
+
+      navigation.navigate("OwnerNavigation", {
+        email: email.trim(),
+      });
+    } else {
+      if (data.status === "pending") {
+        global.ownerEmail = email.trim();
+        navigation.replace("WaitingScreen");
+      } else {
+        alert(data.error || "Login failed");
+      }
+    }
  
     } catch (error) {
  

@@ -6,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function IssuesScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
-      
+
       {/* 1. MATCHING HEADER */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation?.goBack()} style={styles.backCircle}>
@@ -16,17 +16,17 @@ export default function IssuesScreen({ navigation }) {
       </View>
 
       <ScrollView contentContainerStyle={styles.centerContent}>
-        
+
         {/* 2. PREMIUM COMPOSITIONAL ICON */}
         <View style={styles.illustrationWrapper}>
           {/* Background Glow */}
           <View style={styles.iconGlow} />
-          
+
           {/* Main Icon: Maintenance Clipboard */}
           <View style={styles.mainIconCircle}>
             <MaterialCommunityIcons name="tools" size={80} color="#5F259F" />
           </View>
-          
+
           {/* Floating Badge: Lock/Security icon */}
           <View style={styles.lockBadge}>
             <MaterialCommunityIcons name="lock-outline" size={22} color="#FFFFFF" />
@@ -34,65 +34,65 @@ export default function IssuesScreen({ navigation }) {
 
           {/* Secondary Badge: Verification Mark */}
           <View style={styles.smallInfoBadge}>
-             <Feather name="user-check" size={16} color="#D97706" />
+            <Feather name="user-check" size={16} color="#D97706" />
           </View>
         </View>
-        
+
         {/* 3. CONSISTENT TEXT CONTENT */}
         <Text style={styles.emptyTitle}>Verification Required</Text>
-        
+
         <Text style={styles.emptySub}>
           You cannot report maintenance issues yet. Please wait for the owner to accept your residency request and verify your room details.
         </Text>
 
         {/* 4. STATUS INDICATOR */}
         <View style={styles.statusLabelContainer}>
-           <View style={styles.pulseDot} />
-           <Text style={styles.statusText}>Checking Resident Status...</Text>
+          <View style={styles.pulseDot} />
+          <Text style={styles.statusText}>Checking Resident Status...</Text>
         </View>
 
         {/* Action Suggestion */}
         <TouchableOpacity style={styles.contactBtn}>
-            <Text style={styles.contactText}>Contact Support</Text>
+          <Text style={styles.contactText}>Contact Support</Text>
         </TouchableOpacity>
 
       </ScrollView>
-      
+
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FFFFFF" },
-  
+
   // Header (Matched exactly to your Payment Screen)
-  header: { 
-    flexDirection: "row", 
-    alignItems: "center", 
-    paddingHorizontal: 20, 
-    paddingVertical: 15, 
-    borderBottomWidth: 1, 
-    borderBottomColor: '#F1F5F9' 
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9'
   },
-  backCircle: { 
-    width: 38, 
-    height: 38, 
-    borderRadius: 19, 
-    backgroundColor: "#F8FAFC", 
-    alignItems: 'center', 
-    justifyContent: 'center' 
+  backCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "#F8FAFC",
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   headerTitle: { fontSize: 22, fontWeight: "800", marginLeft: 15, color: "#0F172A" },
 
   centerContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 },
-  
+
   // Premium Icon Composition
-  illustrationWrapper: { 
-    width: 220, 
-    height: 200, 
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    marginBottom: 20 
+  illustrationWrapper: {
+    width: 220,
+    height: 200,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20
   },
   iconGlow: {
     position: 'absolute',
