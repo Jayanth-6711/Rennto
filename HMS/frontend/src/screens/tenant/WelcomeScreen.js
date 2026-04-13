@@ -74,14 +74,8 @@ export default function WelcomeScreen({ route, navigation }) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       
-      {/* Dynamic Background */}
-      <LinearGradient
-        colors={[COLORS.PRIMARY, COLORS.PRIMARY_DARK, "#2D0A4E"]}
-        style={styles.gradient}
-      />
-
       <Animated.View
         style={[
           styles.contentWrapper,
@@ -94,20 +88,6 @@ export default function WelcomeScreen({ route, navigation }) {
           },
         ]}
       >
-        {/* Illustration Section */}
-        <Animated.View 
-          style={[
-            styles.imageContainer,
-            { transform: [{ translateY: imageFloatAnim }] }
-          ]}
-        >
-          <Image
-            source={require("../../../assets/images/welcome_home.png")}
-            style={styles.illustration}
-            resizeMode="contain"
-          />
-        </Animated.View>
-
         {/* Glassmorphism Card */}
         <View style={styles.glassCard}>
           <View style={styles.badge}>
@@ -151,14 +131,7 @@ export default function WelcomeScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.PRIMARY_DARK,
-  },
-  gradient: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    height: height,
+    backgroundColor: COLORS.WHITE,
   },
   contentWrapper: {
     flex: 1,
@@ -166,53 +139,44 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 25,
   },
-  imageContainer: {
-    width: width * 0.8,
-    height: height * 0.3,
-    marginBottom: 20,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  illustration: {
-    width: "100%",
-    height: "100%",
-  },
   glassCard: {
     width: "100%",
-    backgroundColor: "rgba(255, 255, 255, 0.12)",
+    backgroundColor: COLORS.WHITE,
     borderRadius: 32,
     padding: 30,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.18)",
+    borderColor: "rgba(95, 37, 159, 0.1)",
     alignItems: "center",
-    shadowColor: "#000",
+    shadowColor: COLORS.PRIMARY,
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.15,
     shadowRadius: 20,
     elevation: 8,
   },
   badge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(212, 175, 55, 0.15)",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    backgroundColor: "rgba(212, 175, 55, 0.1)",
+    paddingHorizontal: 15,
+    paddingVertical: 8,
     borderRadius: 20,
-    marginBottom: 16,
+    marginBottom: 20,
     gap: 6,
+    borderWidth: 1,
+    borderColor: "rgba(212, 175, 55, 0.2)",
   },
   badgeText: {
     color: COLORS.GOLD,
     fontSize: 12,
     fontWeight: "800",
-    letterSpacing: 1.2,
+    letterSpacing: 1.5,
   },
   title: {
     fontSize: 28,
     fontWeight: "800",
-    color: COLORS.WHITE,
+    color: COLORS.PRIMARY,
     textAlign: "center",
-    lineHeight: 36,
+    lineHeight: 38,
   },
   propertyName: {
     color: COLORS.GOLD,
@@ -221,22 +185,22 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 16,
-    color: "rgba(255, 255, 255, 0.7)",
-    marginTop: 15,
+    color: COLORS.TEXT_SECONDARY,
+    marginTop: 20,
     textAlign: "center",
     lineHeight: 24,
     paddingHorizontal: 10,
   },
   button: {
     width: "100%",
-    marginTop: 35,
+    marginTop: 40,
     borderRadius: 18,
     overflow: "hidden",
     shadowColor: COLORS.PRIMARY,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
-    elevation: 5,
+    elevation: 6,
   },
   buttonGradient: {
     flexDirection: "row",
@@ -251,9 +215,9 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   footerText: {
-    color: "rgba(255, 255, 255, 0.4)",
-    marginTop: 25,
+    color: COLORS.TEXT_LIGHT,
+    marginTop: 30,
     fontSize: 14,
-    fontWeight: "500",
+    fontWeight: "600",
   },
 });

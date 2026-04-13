@@ -44,7 +44,8 @@ class BankSerializer(serializers.ModelSerializer):
             'owner',
             'bankName',
             'ifsc',
-            'accountNo'
+            'accountNo',
+            'upiId'
         ]
 
 

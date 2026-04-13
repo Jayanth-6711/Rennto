@@ -145,6 +145,7 @@ class BankDetails(models.Model):
     bankName = models.CharField(max_length=150, null=True, blank=True)
     ifsc = models.CharField(max_length=20, null=True, blank=True)
     accountNo = models.CharField(max_length=30, null=True, blank=True)
+    upiId = models.CharField(max_length=150, null=True, blank=True)
 
     def __str__(self):
         return f"{self.bankName} - {self.accountNo}"

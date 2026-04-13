@@ -35,7 +35,7 @@ export default function BuildingScreen({ route }) {
   const email = route?.params?.email;
   const navigation = useNavigation();
   const [response_data, setResponseData] = useState(null);
-  const { pendingCount, setRequests } = useContext(BookingContext);
+  const { pendingCount, setRequests, refreshTrigger } = useContext(BookingContext);
 
   // const propertyStayType = response_data?.stay_type || "hostel";
   const ownerName = response_data?.owner?.name;
@@ -235,7 +235,7 @@ export default function BuildingScreen({ route }) {
     };
 
     fetchData();
-  }, [email]);
+  }, [email, refreshTrigger]);
 
   useEffect(() => {
     if (route.params?.autoFillData) {

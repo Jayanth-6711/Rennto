@@ -1637,11 +1637,16 @@ from rest_framework import status
 from django.db import transaction
 from django.core.files.storage import default_storage
 from django.conf import settings
+from django.core.mail import send_mail
+from django.utils import timezone
+from django.utils.timezone import now
+from django.db.models import Q
 import json
-import json
+import uuid
+from datetime import timedelta
 from .models import *
 from .serializers import *
-from .models import HostelFloorRoom, ApartmentFloorUnit, CommercialFloor,Tenent
+from .models import HostelFloorRoom, ApartmentFloorUnit, CommercialFloor, Tenent
 from .serializers import (
     OwnerRegistrationSerializer,
     HostelSerializer,
@@ -1650,15 +1655,11 @@ from .serializers import (
     BankSerializer,
     TenentSerializer,
     TenantLoginSerializer,
-    OwnerLoginSerializer,TenantBedSerializer,TenantRequestSerializer,JoinRequestSerializer,
+    OwnerLoginSerializer,
+    TenantBedSerializer,
+    TenantRequestSerializer,
+    JoinRequestSerializer,
 )
-
-import uuid
-from django.conf import settings
-from django.core.mail import send_mail
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
-from .models import Tenent  # Replace with your user model
 
 @api_view(['POST'])
 @transaction.atomic
@@ -2074,7 +2075,7 @@ def get_properties_listing(request):
             "name": apartment.apartmentName,
             "address": apartment.location,
             "contact": apartment.owner.phone if apartment.owner else None,
-            "owner_email": hostel.owner.email if hostel.owner else None,
+            "owner_email": apartment.owner.email if apartment.owner else None,
             "latitude": None,
             "longitude": None,
             "gallery": build_gallery_urls(apartment.gallery_images),
@@ -2092,7 +2093,7 @@ def get_properties_listing(request):
             "name": commercial.commercialName,
             "address": commercial.location,
             "contact": commercial.owner.phone if commercial.owner else None,
-            "owner_email": hostel.owner.email if hostel.owner else None,
+            "owner_email": commercial.owner.email if commercial.owner else None,
             "latitude": None,
             "longitude": None,
             "gallery": build_gallery_urls(commercial.gallery_images),
@@ -2493,15 +2494,12 @@ def tenantdetails(request, email):
             "status": getattr(t, "status", "pending")
         })
  
-    return Response(data)
- 
-    # ✅ PRINT IN CONSOLE
     print("\n======= TENANTS DATA =======\n")
-    for t in tenant_list:
+    for t in data:
         print(t)
         print("--------------------------")
  
-    return Response(tenant_list)
+    return Response(data)
 
 # @api_view(['POST'])
 # def update_status(request):
@@ -2545,6 +2543,81 @@ def tenant_by_email(request, email):
             {"error": str(e)},
             status=status.HTTP_400_BAD_REQUEST
         )
+
+
+@api_view(['GET'])
+def get_tenant_payment_details(request, tenant_email):
+    """
+    Fetch owner's UPI and bank details for an approved tenant.
+    """
+    try:
+        # Normalize email
+        tenant_email = tenant_email.strip().lower()
+        
+        tenant = Tenent.objects.get(email__iexact=tenant_email)
+        tenant_phone = (tenant.phone or "").strip()
+        
+        # Find the latest accepted join request for this tenant
+        request_obj = JoinRequest.objects.filter(tenant=tenant, status='accepted').order_by('-created_at').first()
+
+        if not request_obj:
+            return Response({"error": "No active approved stay found."}, status=status.HTTP_404_NOT_FOUND)
+
+        owner = request_obj.owner
+        bank_details = BankDetails.objects.filter(owner=owner).first()
+
+        if not bank_details:
+            return Response({"error": "Owner has not configured payment details."}, status=status.HTTP_404_NOT_FOUND)
+
+        # Attempt to find the specific rent amount from allotted beds
+        # We search with iexact to avoid case issues, and check both email and phone
+        rent = 0
+        p_type = (request_obj.property_type or "").lower()
+        
+        all_tables = [TenantBeds, ApartmentTenantBeds, CommercialTenantBeds]
+        
+        # Priority: Check the table corresponding to the current property type
+        primary_table = None
+        if p_type == 'hostel': primary_table = TenantBeds
+        elif p_type == 'apartment': primary_table = ApartmentTenantBeds
+        elif p_type == 'commercial': primary_table = CommercialTenantBeds
+
+        if primary_table:
+            # Search by email OR phone
+            record = primary_table.objects.filter(
+                (Q(email__iexact=tenant_email) | Q(phone__iexact=tenant_phone)),
+                owner_email=owner.email
+            ).order_by('-id').first()
+            if record:
+                rent = record.rent
+
+        # Fallback: if rent is still 0, check all tables as a safety net
+        if rent == 0:
+            for table in all_tables:
+                record = table.objects.filter(
+                    (Q(email__iexact=tenant_email) | Q(phone__iexact=tenant_phone)),
+                    owner_email=owner.email
+                ).order_by('-id').first()
+                if record and record.rent:
+                    rent = record.rent
+                    break
+
+        # Generate a unique transaction reference for this request
+        txn_ref = f"OTMS{uuid.uuid4().hex[:12].upper()}"
+
+        return Response({
+            "ownerName": owner.name,
+            "bankName": bank_details.bankName,
+            "upiId": bank_details.upiId,
+            "propertyName": request_obj.property_name,
+            "propertyType": request_obj.property_type,
+            "rent": float(rent),
+            "txnRef": txn_ref
+        })
+    except Tenent.DoesNotExist:
+        return Response({"error": "Tenant not found"}, status=status.HTTP_404_NOT_FOUND)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
  
@@ -2778,8 +2851,6 @@ def update_owner_status(request, email):
  
  
  
-from datetime import timedelta
-from django.utils.timezone import now
  
  
 @api_view(['GET'])
@@ -2863,9 +2934,10 @@ def tenantdetails(request, email):
 def send_join_request(request):
     print("REQUEST DATA:", request.data)
  
-    tenant_email = request.data.get("tenant_email")
-    owner_email = request.data.get("owner_email")
-    property_name = request.data.get("property_name")
+    tenant_email = request.data.get("tenant_email", "").strip()
+    owner_email = request.data.get("owner_email", "").strip()
+    print(f"SENDING JOIN REQUEST: Tenant({tenant_email}) -> Owner({owner_email}) for {request.data.get('property_name')}")
+    property_name = request.data.get("property_name", "").strip()
     property_type = request.data.get("property_type")
     check_in = request.data.get("check_in")
     check_out = request.data.get("check_out")
@@ -2878,13 +2950,21 @@ def send_join_request(request):
  
     try:
         tenant = Tenent.objects.get(email=tenant_email)
+        owner = Owners.objects.get(email=owner_email)
     except Tenent.DoesNotExist:
         return Response({"error": "Tenant not found"}, status=400)
- 
-    try:
-        owner = Owners.objects.get(email=owner_email)
     except Owners.DoesNotExist:
         return Response({"error": "Owner not found"}, status=400)
+ 
+    # Deduplication: Check for existing active requests for this specific property
+    existing = JoinRequest.objects.filter(
+        tenant=tenant,
+        property_name__iexact=property_name,
+        status__in=['pending', 'accepted', 'allotted']
+    ).first()
+    
+    if existing:
+        return Response({"message": "You already have an active request for this property"}, status=200)
  
     JoinRequest.objects.create(
         tenant=tenant,
@@ -3129,13 +3209,20 @@ def update_issue(request, id):
 
 
 @api_view(['GET'])
-def check_request_status(request, tenant_email, owner_email):
+def check_request_status(request, tenant_email, owner_email, property_name):
     try:
-        tenant = Tenent.objects.get(email=tenant_email)
-        owner = Owners.objects.get(email=owner_email)
+        tenant = Tenent.objects.get(email=tenant_email.strip())
+        owner = Owners.objects.get(email=owner_email.strip())
         
-        # Get the latest request
-        join_req = JoinRequest.objects.filter(tenant=tenant, owner=owner).order_by('-created_at').first()
+        # Get the latest request for this SPECIFIC property with flexible matching
+        stripped_name = property_name.strip()
+        join_req = JoinRequest.objects.filter(
+            tenant=tenant, 
+            owner=owner
+        ).filter(
+            models.Q(property_name__iexact=stripped_name) |
+            models.Q(property_name__icontains=stripped_name)
+        ).order_by('-created_at').first()
         
         if join_req:
             return Response({"status": join_req.status})
@@ -3148,17 +3235,60 @@ def check_request_status(request, tenant_email, owner_email):
 
 @api_view(['POST'])
 def withdraw_request(request):
-    tenant_email = request.data.get("tenant_email")
-    owner_email = request.data.get("owner_email")
+    tenant_email = request.data.get("tenant_email", "").strip()
+    owner_email = request.data.get("owner_email", "").strip()
+    property_name = request.data.get("property_name", "").strip()
+    
+    print(f"--- DB DIAGNOSTIC ---")
+    print(f"Targeting: Tenant({tenant_email}), Owner({owner_email}), Property({property_name})")
     
     try:
         tenant = Tenent.objects.get(email=tenant_email)
         owner = Owners.objects.get(email=owner_email)
         
-        # Update status to 'withdrawn' instead of deleting
-        JoinRequest.objects.filter(tenant=tenant, owner=owner, status__in=['pending', 'accepted', 'allotted']).update(status='withdrawn')
+        # Filter with flexibility (handles old records with spaces/casing issues)
+        query = JoinRequest.objects.filter(
+            tenant=tenant, 
+            owner=owner, 
+            status__in=['pending', 'accepted', 'allotted']
+        )
         
-        return Response({"message": "Request withdrawn successfully"})
+        if property_name:
+            stripped_name = property_name.strip()
+            print(f"Applying Name Filter: icontains({stripped_name})")
+            
+            # Show what is actually in the DB before update
+            matches = query.all()
+            for m in matches:
+                print(f"   Found Record #{m.id}: Name='{m.property_name}' Status='{m.status}'")
+            
+            query = query.filter(
+                models.Q(property_name__iexact=stripped_name) |
+                models.Q(property_name__icontains=stripped_name)
+            )
+            
+        updated_count = query.update(status='withdrawn')
+        
+        # Cleanup: If the tenant has no more active requests, clear their current owner
+        has_active = JoinRequest.objects.filter(
+            tenant=tenant, 
+            status__in=['pending', 'accepted', 'allotted']
+        ).exists()
+        
+        if not has_active:
+            tenant.owner = None
+            tenant.save()
+        
+        if updated_count > 0:
+            return Response({
+                "message": "Request withdrawn successfully",
+                "updated_count": updated_count
+            })
+        else:
+            return Response({
+                "message": "No active request found to withdraw",
+                "updated_count": 0
+            }, status=200)
     except Exception as e:
         return Response({"error": str(e)}, status=400)
 

@@ -548,6 +548,39 @@ import BASE_URL from "@/src/config/Api";
 import COLORS from "../../theme/colors";
 
 const OwnerNotificationScreen = ({ route }) => {
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "";
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return "";
+
+    const now = new Date();
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+
+    const isToday = date.toDateString() === now.toDateString();
+    const isYesterday = date.toDateString() === yesterday.toDateString();
+
+    const timeStr = date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+
+    if (isToday) {
+      return `Today, ${timeStr}`;
+    }
+    if (isYesterday) {
+      return `Yesterday, ${timeStr}`;
+    }
+
+    const dateOptions = { month: "short", day: "numeric" };
+    if (date.getFullYear() !== now.getFullYear()) {
+      dateOptions.year = "numeric";
+    }
+
+    return `${date.toLocaleDateString("en-US", dateOptions)}, ${timeStr}`;
+  };
+
   const navigation = useNavigation();
   const email = route?.params?.email;
   const {
@@ -663,15 +696,7 @@ const OwnerNotificationScreen = ({ route }) => {
                 <Text style={styles.userEmail}>{item.email}</Text>
                 <Text style={styles.timeDot}>•</Text>
                 <Text style={styles.timeText}>
-                  {(() => {
-                    const date = new Date(item.created_at || item.createdAt);
-                    if (isNaN(date.getTime())) return "";
-                    const now = new Date();
-                    const isToday = date.toDateString() === now.toDateString();
-                    return isToday
-                      ? `Today • ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                      : `${date.toLocaleDateString([], { month: 'short', day: 'numeric' })} • ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-                  })()}
+                  {formatDate(item.created_at || item.createdAt)}
                 </Text>
               </View>
             </View>

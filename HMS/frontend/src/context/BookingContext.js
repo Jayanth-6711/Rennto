@@ -31,35 +31,47 @@ export const BookingProvider = ({ children }) => {
     loadData();
   }, []);
 
-  // 2. WebSocket Connection Management
+  // 2. WebSocket Connection Management (Disabled until backend support is ready)
+  // useEffect(() => {
+  //   if (!userEmail) return;
+  //
+  //   const wsUrl = BASE_URL.replace(/^http/, "ws") + `/ws/notifications/${userEmail}/`;
+  //   const connectWS = () => {
+  //     console.log("Connecting WebSocket:", wsUrl);
+  //     ws.current = new WebSocket(wsUrl);
+  //
+  //     ws.current.onmessage = (e) => {
+  //       try {
+  //         const data = JSON.parse(e.data);
+  //         setRefreshTrigger((prev) => prev + 1);
+  //         if (data.id && data.status) {
+  //           setRequests((prev) =>
+  //             prev.map((r) =>
+  //               r.id === data.id ? { ...r, status: data.status } : r
+  //             )
+  //           );
+  //         }
+  //       } catch (err) {
+  //         console.log("WS Message Error:", err);
+  //       }
+  //     };
+  //
+  //     ws.current.onclose = () => setTimeout(connectWS, 3000);
+  //   };
+  //   connectWS();
+  //   return () => ws.current?.close();
+  // }, [userEmail]);
+
+  // 3. Polling Fallback (Since WebSockets are not configured in backend)
   useEffect(() => {
     if (!userEmail) return;
-
-    const wsUrl = BASE_URL.replace(/^http/, "ws") + `/ws/notifications/${userEmail}/`;
-    const connectWS = () => {
-      console.log("Connecting WebSocket:", wsUrl);
-      ws.current = new WebSocket(wsUrl);
-
-      ws.current.onmessage = (e) => {
-        try {
-          const data = JSON.parse(e.data);
-          setRefreshTrigger((prev) => prev + 1);
-          if (data.id && data.status) {
-            setRequests((prev) =>
-              prev.map((r) =>
-                r.id === data.id ? { ...r, status: data.status } : r
-              )
-            );
-          }
-        } catch (err) {
-          console.log("WS Message Error:", err);
-        }
-      };
-
-      ws.current.onclose = () => setTimeout(connectWS, 3000);
-    };
-    connectWS();
-    return () => ws.current?.close();
+    
+    const interval = setInterval(() => {
+      console.log("Polling for updates...");
+      setRefreshTrigger(prev => prev + 1);
+    }, 30000); // 30 seconds
+    
+    return () => clearInterval(interval);
   }, [userEmail]);
 
   // Handle Marking As Seen

@@ -2809,7 +2809,7 @@ export default function TenantHomeScreen({ route }) {
   const requests = bookingContext?.requests || [];
   // const setRequests = bookingContext?.setRequests || (() => {});
   const { tenantEmail } = useContext(TenantContext);
-  const { setRequests } = useContext(BookingContext);
+  const { setRequests, refreshTrigger } = useContext(BookingContext);
   const navigation = useNavigation();
 
   const newNotifications = requests.filter(
@@ -2844,13 +2844,15 @@ export default function TenantHomeScreen({ route }) {
 
   useEffect(() => {
     fetchTenantRequests();
+  }, [tenantEmail, refreshTrigger]);
 
+  useEffect(() => {
     const interval = setInterval(() => {
       fetchTenantRequests();
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [tenantEmail]);
 
   const fetchProperties = async () => {
     try {
@@ -2953,7 +2955,7 @@ export default function TenantHomeScreen({ route }) {
   // NEW: One-time Welcome Screen check for newly accepted tenants
   useEffect(() => {
     const checkWelcome = async () => {
-      const acceptedReq = requests.find(r => r.status === "accepted");
+      const acceptedReq = requests.find(r => r.status === "accepted" && r.status !== "withdrawn");
       if (acceptedReq) {
         const welcomeSeen = await AsyncStorage.getItem("welcomeSeen");
         if (welcomeSeen !== "true") {
@@ -3113,8 +3115,16 @@ export default function TenantHomeScreen({ route }) {
       item.isAvailable
     );
   }).sort((a, b) => {
-    const isAcceptedA = requests.some(r => r.propertyName === a.name && r.ownerEmail === a.ownerEmail && r.status === "accepted");
-    const isAcceptedB = requests.some(r => r.propertyName === b.name && r.ownerEmail === b.ownerEmail && r.status === "accepted");
+    const isAcceptedA = requests.some(r => 
+      (r.propertyName || "").trim().toLowerCase() === (a.name || "").trim().toLowerCase() && 
+      (r.ownerEmail || "").trim().toLowerCase() === (a.ownerEmail || "").trim().toLowerCase() && 
+      r.status === "accepted"
+    );
+    const isAcceptedB = requests.some(r => 
+      (r.propertyName || "").trim().toLowerCase() === (b.name || "").trim().toLowerCase() && 
+      (r.ownerEmail || "").trim().toLowerCase() === (b.ownerEmail || "").trim().toLowerCase() && 
+      r.status === "accepted"
+    );
 
     if (isAcceptedA && !isAcceptedB) return -1;
     if (!isAcceptedA && isAcceptedB) return 1;
@@ -3126,6 +3136,8 @@ export default function TenantHomeScreen({ route }) {
       <PropertyDetailsScreen
         property={selectedProperty}
         onBack={() => setSelectedProperty(null)}
+        fetchTenantRequests={fetchTenantRequests}
+        fetchProperties={fetchProperties}
       />
     );
   }
@@ -3137,9 +3149,13 @@ export default function TenantHomeScreen({ route }) {
         <View style={homeStyles.header}>
           <View>
             <Text style={homeStyles.headerTitle}>
-              {requests.find(r => r.status === "accepted")
-                ? `Welcome to ${requests.find(r => r.status === "accepted").propertyName || requests.find(r => r.status === "accepted").property_name}`
-                : "Find Property"}
+              {(() => {
+                const latest = requests[0]; // Backend is already ordered by -created_at
+                if (latest && (latest.status === "accepted" || latest.status === "allotted")) {
+                  return `Welcome to ${latest.propertyName || latest.property_name}`;
+                }
+                return "Find Property";
+              })()}
             </Text>
             <Text style={homeStyles.headerSub}>{locationName}</Text>
           </View>
@@ -3282,48 +3298,57 @@ export default function TenantHomeScreen({ route }) {
             </Text>
           </View>
 
-          {filteredProperties.map((item) => (
-            <TouchableOpacity
-              key={`${item.id}-${item.type}`}
-              activeOpacity={0.9}
-              onPress={() => handlePress(item)}
-            >
-              <View style={homeStyles.card}>
-                <Image
-                  source={{ uri: item.galleryImages?.[0] || item.image }}
-                  style={homeStyles.cardImg}
-                  resizeMode="cover"
-                  onError={() => console.log("Card image failed:", item.image)}
-                />
-                <View style={homeStyles.ratingTag}>
-                  <Ionicons name="star" size={12} color="#FFD700" />
-                  <Text style={homeStyles.ratingText}>{item.rating}</Text>
-                </View>
-                <View style={homeStyles.cardBody}>
-                  <View style={homeStyles.row}>
-                    <Text style={homeStyles.cardName}>{item.name}</Text>
-                    {requests.find(r => r.propertyName === item.name && r.ownerEmail === item.ownerEmail) && (
-                      <View style={[
-                        homeStyles.statusBadge,
-                        {
-                          backgroundColor:
-                            requests.find(r => r.propertyName === item.name && r.ownerEmail === item.ownerEmail).status === "accepted" ? "#2ecc71" :
-                              requests.find(r => r.propertyName === item.name && r.ownerEmail === item.ownerEmail).status === "rejected" ? "#e74c3c" : "#f39c12"
-                        }
-                      ]}>
-                        <Text style={homeStyles.statusText}>
-                          {requests.find(r => r.propertyName === item.name && r.ownerEmail === item.ownerEmail).status.toUpperCase()}
-                        </Text>
-                      </View>
-                    )}
+          {filteredProperties.map((item) => {
+            const latestReq = requests.find(r =>
+              (r.propertyName || "").trim().toLowerCase() === (item.name || "").trim().toLowerCase() &&
+              (r.ownerEmail || "").trim().toLowerCase() === (item.ownerEmail || "").trim().toLowerCase()
+            );
+
+            const showBadge = latestReq && latestReq.status !== 'withdrawn';
+
+            return (
+              <TouchableOpacity
+                key={`${item.id}-${item.type}`}
+                activeOpacity={0.9}
+                onPress={() => handlePress(item)}
+              >
+                <View style={homeStyles.card}>
+                  <Image
+                    source={{ uri: item.galleryImages?.[0] || item.image }}
+                    style={homeStyles.cardImg}
+                    resizeMode="cover"
+                    onError={() => console.log("Card image failed:", item.image)}
+                  />
+                  <View style={homeStyles.ratingTag}>
+                    <Ionicons name="star" size={12} color="#FFD700" />
+                    <Text style={homeStyles.ratingText}>{item.rating}</Text>
                   </View>
-                  <Text style={homeStyles.cardSub}>
-                    {item.type} • {item.address}
-                  </Text>
+                  <View style={homeStyles.cardBody}>
+                    <View style={homeStyles.row}>
+                      <Text style={homeStyles.cardName}>{item.name}</Text>
+                      {showBadge && (
+                        <View style={[
+                          homeStyles.statusBadge,
+                          {
+                            backgroundColor:
+                              latestReq.status === "accepted" ? "#2ecc71" :
+                                latestReq.status === "rejected" ? "#e74c3c" : "#f39c12"
+                          }
+                        ]}>
+                          <Text style={homeStyles.statusText}>
+                            {latestReq.status.toUpperCase()}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                    <Text style={homeStyles.cardSub}>
+                      {item.type} • {item.address}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            </TouchableOpacity>
-          ))}
+              </TouchableOpacity>
+            );
+          })}
 
           {filteredProperties.length === 0 && (
             <View style={{ alignItems: "center", marginTop: 50 }}>
@@ -3587,7 +3612,7 @@ export default function TenantHomeScreen({ route }) {
   );
 }
 
-function PropertyDetailsScreen({ property, onBack }) {
+function PropertyDetailsScreen({ property, onBack, fetchTenantRequests, fetchProperties }) {
   const navigation = useNavigation();
   const { tenantEmail } = useContext(TenantContext);
   const bookingContext = useContext(BookingContext);
@@ -3605,7 +3630,7 @@ function PropertyDetailsScreen({ property, onBack }) {
         if (!tenantEmail || !property?.ownerEmail) return;
 
         const res = await fetch(
-          `${BASE_URL}/api/check_request_status/${encodeURIComponent(tenantEmail)}/${encodeURIComponent(property.ownerEmail)}/`
+          `${BASE_URL}/api/check_request_status/${encodeURIComponent(tenantEmail)}/${encodeURIComponent(property.ownerEmail)}/${encodeURIComponent(property.name)}/`
         );
 
         const data = await res.json();
@@ -4550,17 +4575,32 @@ function PropertyDetailsScreen({ property, onBack }) {
               <TouchableOpacity
                 onPress={async () => {
                   try {
-                    await fetch(`${BASE_URL}/api/withdraw_request/`, {
+                    const res = await fetch(`${BASE_URL}/api/withdraw_request/`, {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({
                         tenant_email: tenantEmail,
                         owner_email: property.ownerEmail,
+                        property_name: property.name,
                       }),
                     });
+                    const data = await res.json();
+                    
+                    // Refresh data immediately after withdrawal
+                    if (fetchTenantRequests) fetchTenantRequests();
+                    if (fetchProperties) fetchProperties();
+                    if (bookingContext?.setRefreshTrigger) {
+                      bookingContext.setRefreshTrigger(prev => prev + 1);
+                    }
+                    
                     setStatusModalVisible(false);
                     setRequestStatus("withdrawn");
-                    alert("Request withdrawn successfully. The owner has been notified.");
+
+                    if (data.updated_count === 0) {
+                      alert("This request was already withdrawn or could not be found.");
+                    } else {
+                      alert("Request withdrawn successfully. The owner has been notified.");
+                    }
                   } catch (error) {
                     alert("Failed to withdraw request.");
                   }

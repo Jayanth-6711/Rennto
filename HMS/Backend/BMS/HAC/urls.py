@@ -53,11 +53,12 @@ urlpatterns = [
     
     
     
-    path('check_request_status/<path:tenant_email>/<path:owner_email>/', views.check_request_status),
+    path('check_request_status/<path:tenant_email>/<path:owner_email>/<path:property_name>/', views.check_request_status),
     path('withdraw_request/', views.withdraw_request),
     path('forgot-password/', views.forgot_password, name='forgot_password'),
     path('reset-password/<str:token>/', views.reset_password, name='reset_password'),
     path('delete_tenent_request/<path:email>/', views.delete_tenent_request),
+    path('payment-details/<path:tenant_email>/', views.get_tenant_payment_details),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -448,6 +448,15 @@ const TenantNotificationScreen = () => {
         lightColor: "#FFEBEE",
       };
     }
+    if (status === "withdrawn") {
+      return {
+        title: "Request Withdrawn",
+        message: "You have cancelled your join request for this property.",
+        icon: "close-circle-outline",
+        color: COLORS.TEXT_LIGHT,
+        lightColor: "#F5F5F5",
+      };
+    }
     return {
       title: "Request Pending",
       message: "Your application is currently being reviewed by the owner.",
@@ -479,15 +488,32 @@ const TenantNotificationScreen = () => {
     const date = new Date(dateStr);
     if (isNaN(date.getTime())) return "";
 
-    // Check if it's today
     const now = new Date();
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+
     const isToday = date.toDateString() === now.toDateString();
+    const isYesterday = date.toDateString() === yesterday.toDateString();
+
+    const timeStr = date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
 
     if (isToday) {
-      return `Today • ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      return `Today, ${timeStr}`;
+    }
+    if (isYesterday) {
+      return `Yesterday, ${timeStr}`;
     }
 
-    return `${date.toLocaleDateString([], { month: 'short', day: 'numeric' })} • ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    const dateOptions = { month: "short", day: "numeric" };
+    if (date.getFullYear() !== now.getFullYear()) {
+      dateOptions.year = "numeric";
+    }
+
+    return `${date.toLocaleDateString("en-US", dateOptions)}, ${timeStr}`;
   };
 
   const visibleRequests = requests.filter(r => !clearedIds.includes(r.id));
